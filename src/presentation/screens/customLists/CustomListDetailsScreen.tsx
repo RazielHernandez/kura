@@ -1,19 +1,26 @@
-import { useCallback } from "react";
+import { useCallback, useMemo, useState } from "react";
 import {
   ActivityIndicator,
   Alert,
   FlatList,
+  Modal,
   Pressable,
   StyleSheet,
   Text,
   View,
 } from "react-native";
+
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router, useFocusEffect, useLocalSearchParams } from "expo-router";
 
 import { useCustomListDetailsStore } from "../../../database/stores/customLists/customListDetailsStore";
 import { ItemWithCollection } from "../../../database/models/Item";
 
+type SortOption =
+  | "recentlyAdded"
+  | "oldestAdded"
+  | "recentlyUpdated"
+  | "alphabetical";
 
 export function CustomListDetailsScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -29,6 +36,55 @@ export function CustomListDetailsScreen() {
     deleteList,
     clearDetails,
   } = useCustomListDetailsStore();
+
+  const [sortOption, setSortOption] = useState<SortOption>("recentlyAdded");
+  const [isSortModalVisible, setIsSortModalVisible] = useState(false);
+
+  const SORT_OPTIONS: {
+    value: SortOption;
+    label: string;
+  }[] = [
+    { value: "recentlyAdded", label: "Recently added" },
+    { value: "oldestAdded", label: "Oldest added" },
+    { value: "recentlyUpdated", label: "Recently updated" },
+    { value: "alphabetical", label: "Alphabetical (A–Z)" },
+  ];
+
+  const selectedSortLabel =
+    SORT_OPTIONS.find((option) => option.value === sortOption)?.label ??
+    "Recently added";
+
+  const sortedItems = useMemo(() => {
+    const sorted = [...items];
+
+    switch (sortOption) {
+      case "recentlyAdded":
+        return sorted.sort(
+          (a, b) =>
+            new Date(b.addedAt).getTime() -
+            new Date(a.addedAt).getTime()
+        );
+
+      case "oldestAdded":
+        return sorted.sort(
+          (a, b) =>
+            new Date(a.addedAt).getTime() -
+            new Date(b.addedAt).getTime()
+        );
+
+      case "recentlyUpdated":
+        return sorted.sort(
+          (a, b) =>
+            new Date(b.updatedAt).getTime() -
+            new Date(a.updatedAt).getTime()
+        );
+
+      case "alphabetical":
+        return sorted.sort((a, b) =>
+          a.name.localeCompare(b.name)
+        );
+    }
+  }, [items, sortOption]);
 
   useFocusEffect(
     useCallback(() => {
@@ -155,7 +211,7 @@ export function CustomListDetailsScreen() {
   return (
     <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
       <FlatList
-        data={items}
+        data={sortedItems}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         contentContainerStyle={styles.content}
@@ -201,7 +257,7 @@ export function CustomListDetailsScreen() {
               </Pressable>
             </View>
 
-            <View style={styles.sectionHeader}>
+            {/* <View style={styles.sectionHeader}>
               <Text style={styles.sectionTitle}>Items</Text>
 
               <Pressable
@@ -212,6 +268,28 @@ export function CustomListDetailsScreen() {
               >
                 <Text style={styles.addButtonText}>+ Add items</Text>
               </Pressable>
+            </View> */}
+
+            <View style={styles.sectionHeader}>
+              <Text style={styles.sectionTitle}>Items</Text>
+
+              <View style={styles.sectionActions}>
+                <Pressable
+                  style={styles.sortButton}
+                  onPress={() => setIsSortModalVisible(true)}
+                >
+                  <Text style={styles.sortButtonText}>
+                    Sort: {selectedSortLabel} ▾
+                  </Text>
+                </Pressable>
+
+                <Pressable
+                  style={styles.addButton}
+                  onPress={() => router.push(`/custom-lists/${id}/add-items`)}
+                >
+                  <Text style={styles.addButtonText}>+ Add items</Text>
+                </Pressable>
+              </View>
             </View>
           </>
         }
@@ -237,6 +315,41 @@ export function CustomListDetailsScreen() {
             </Pressable>
         }
       />
+
+      <Modal
+        visible={isSortModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setIsSortModalVisible(false)}
+      >
+        <Pressable
+          style={styles.modalOverlay}
+          onPress={() => setIsSortModalVisible(false)}
+        >
+          <View style={styles.sortModal}>
+            <Text style={styles.sortModalTitle}>Sort items by</Text>
+
+            {SORT_OPTIONS.map((option) => (
+              <Pressable
+                key={option.value}
+                style={styles.sortOption}
+                onPress={() => {
+                  setSortOption(option.value);
+                  setIsSortModalVisible(false);
+                }}
+              >
+                <Text style={styles.sortOptionText}>
+                  {option.label}
+                </Text>
+
+                {sortOption === option.value && (
+                  <Text style={styles.sortCheck}>✓</Text>
+                )}
+              </Pressable>
+            ))}
+          </View>
+        </Pressable>
+      </Modal>
     </SafeAreaView>
   );
 }
@@ -428,6 +541,67 @@ const styles = StyleSheet.create({
     deleteButtonText: {
     color: "#DC2626",
     fontSize: 14,
+    fontWeight: "600",
+  },
+
+  sectionActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+  },
+
+  sortButton: {
+    paddingVertical: 8,
+    paddingHorizontal: 10,
+    borderRadius: 8,
+    backgroundColor: "#F0F0F0",
+  },
+
+  sortButtonText: {
+    fontSize: 12,
+    color: "#333",
+    fontWeight: "500",
+  },
+
+  modalOverlay: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.4)",
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+  },
+
+  sortModal: {
+    width: "100%",
+    maxWidth: 360,
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    padding: 20,
+  },
+
+  sortModalTitle: {
+    fontSize: 18,
+    fontWeight: "600",
+    marginBottom: 12,
+  },
+
+  sortOption: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingVertical: 14,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: "#E5E5E5",
+  },
+
+  sortOptionText: {
+    fontSize: 15,
+    color: "#222",
+  },
+
+  sortCheck: {
+    fontSize: 18,
+    color: "#2563EB",
     fontWeight: "600",
   },
 });

@@ -1,5 +1,10 @@
 import { databaseService } from "../DatabaseService";
 import { Item, ItemWithCollection} from "../models/Item";
+import { now } from "../utils/DateUtils";
+
+export interface ItemInCustomList extends ItemWithCollection {
+  addedAt: string;
+}
 
 export class ListItemRepository {
   
@@ -39,14 +44,14 @@ export class ListItemRepository {
       `
       INSERT OR IGNORE INTO list_items (
         listId,
-        itemId
+        itemId,
+        addedAt
       )
-      VALUES (?, ?)
+      VALUES (?, ?, ?)
       `,
-      [listId, itemId]
+      [listId, itemId, now()]
     );
   }
-
 
   async remove(
     listId: string,
@@ -113,30 +118,12 @@ export class ListItemRepository {
 
     return rows.map((row) => row.listId);
   }
-
-  // async getItemsByListId(
-  //   listId: string
-  // ): Promise<Item[]> {
-  //   return databaseService.query<Item>(
-  //     `
-  //     SELECT i.*
-  //     FROM items i
-  //     INNER JOIN list_items li
-  //       ON li.itemId = i.id
-  //     WHERE li.listId = ?
-  //       AND i.deletedAt IS NULL
-  //     ORDER BY i.updatedAt DESC
-  //     `,
-  //     [listId]
-  //   );
-  // }
-
   
   async getItemsByListId(
     listId: string
-  ): Promise<ItemWithCollection[]> {
+  ): Promise<ItemInCustomList[]> {
     const rows = await databaseService.query<
-      Omit<ItemWithCollection, "favorite"> & {
+      Omit<ItemInCustomList, "favorite"> & {
         favorite: number;
       }
     >(
@@ -145,7 +132,8 @@ export class ListItemRepository {
         i.*,
         c.name AS collectionName,
         c.icon AS collectionIcon,
-        c.color AS collectionColor
+        c.color AS collectionColor,
+        li.addedAt AS addedAt
       FROM items i
       INNER JOIN list_items li
         ON li.itemId = i.id
@@ -157,7 +145,7 @@ export class ListItemRepository {
         AND i.deletedAt IS NULL
         AND c.deletedAt IS NULL
         AND cl.deletedAt IS NULL
-      ORDER BY i.updatedAt DESC
+      ORDER BY li.addedAt DESC
       `,
       [listId]
     );
@@ -167,7 +155,6 @@ export class ListItemRepository {
       favorite: Boolean(row.favorite),
     }));
   }
-
 
   async setItemsForList(
     listId: string,

@@ -1,9 +1,8 @@
-
 import { create } from "zustand";
 
 import { CustomList } from "../../models/CustomList";
-import { ItemWithCollection } from "../../models/Item";
 
+import { ItemInCustomList } from "../../repositories/ListItemRepository";
 import { getCustomListUseCase } from "../../usecases/customLists/GetCustomListUseCase";
 import { getItemsByListUseCase } from "../../usecases/lists/GetItemsByListUseCase";
 import { addItemToListUseCase } from "../../usecases/lists/AddItemToListUseCase";
@@ -12,7 +11,7 @@ import { deleteCustomListUseCase } from "../../usecases/customLists/DeleteCustom
 
 interface CustomListDetailsState {
   customList: CustomList | null;
-  items: ItemWithCollection[];
+  items: ItemInCustomList[];
 
   isLoading: boolean;
   isSaving: boolean;

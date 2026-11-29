@@ -210,9 +210,9 @@ export const migration001: Migration = {
     );
     
     CREATE TABLE IF NOT EXISTS list_items (
-
         listId TEXT NOT NULL,
         itemId TEXT NOT NULL,
+        addedAt TEXT NOT NULL,
         PRIMARY KEY(listId, itemId),
         FOREIGN KEY(listId)
             REFERENCES custom_lists(id)
@@ -220,7 +220,6 @@ export const migration001: Migration = {
         FOREIGN KEY(itemId)
             REFERENCES items(id)
             ON DELETE CASCADE
-
     );
     
     CREATE TABLE IF NOT EXISTS item_history (
