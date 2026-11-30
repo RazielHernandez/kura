@@ -101,6 +101,89 @@ class ImageStorageService {
         }
     }
   }
+  
+  async importImage(
+    originalBytes: Uint8Array,
+    thumbnailBytes: Uint8Array | null,
+    originalExtension: string
+  ): Promise<StoredImage> {
+    if (!originalBytes.length) {
+      throw new Error("Original image data is missing.");
+    }
+
+    const allowedExtensions = [
+      "jpg",
+      "jpeg",
+      "png",
+      "webp",
+      "heic",
+    ];
+
+    const extension = allowedExtensions.includes(
+      originalExtension.toLowerCase()
+    )
+      ? originalExtension.toLowerCase()
+      : "jpg";
+
+    this.ensureDirectories();
+
+    const id = this.generateId();
+
+    const originalFile = new File(
+      this.originalsDirectory,
+      `${id}.${extension}`
+    );
+
+    const thumbnailFile = new File(
+      this.thumbnailsDirectory,
+      `${id}.jpg`
+    );
+
+    let generatedThumbnail: File | null = null;
+
+    try {
+      originalFile.create({ intermediates: true });
+      await originalFile.write(originalBytes);
+
+      if (!originalFile.exists) {
+        throw new Error("Original image could not be restored.");
+      }
+
+      if (thumbnailBytes?.length) {
+        thumbnailFile.create({ intermediates: true });
+        await thumbnailFile.write(thumbnailBytes);
+      } else {
+        const thumbnail = await ImageManipulator.manipulateAsync(
+          originalFile.uri,
+          [{ resize: { width: 400 } }],
+          {
+            compress: 0.75,
+            format: ImageManipulator.SaveFormat.JPEG,
+          }
+        );
+
+        generatedThumbnail = new File(thumbnail.uri);
+        await generatedThumbnail.copy(thumbnailFile);
+      }
+
+      if (!thumbnailFile.exists) {
+        throw new Error("Thumbnail image could not be restored.");
+      }
+
+      return {
+        uri: originalFile.uri,
+        thumbnailUri: thumbnailFile.uri,
+      };
+    } catch (error) {
+      this.deleteFileIfExists(originalFile);
+      this.deleteFileIfExists(thumbnailFile);
+      throw error;
+    } finally {
+      if (generatedThumbnail) {
+        this.deleteTemporaryFileIfExists(generatedThumbnail);
+      }
+    }
+  }
 
   
   async deleteImage(

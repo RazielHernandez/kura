@@ -8,6 +8,7 @@ import {
   StyleSheet,
   Text,
   View,
+  ScrollView
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
@@ -16,10 +17,19 @@ import { repairItemThumbnailsWorkflow } from "../../src/database/usecases/workfl
 import { validateItemImagesWorkflow } from "../../src/database/usecases/workflow/images/ValidateItemImagesWorkflow";
 import { clearAllDataWorkflow } from "../../src/database/usecases/workflow/settings/ClearAllDataWorkflow";
 import { resetAllStores } from "../../src/database/stores/settings/resetAllStores";
+import { backupFileService } from "../../src/database/backup/BackupFileService";
+import { backupImportService } from "../../src/database/backup/BackupImportService";
+import { restoreBackupService } from "../../src/database/backup/RestoreBackupService";
+import { ImportedBackup } from "../../src/database/backup/BackupModels";
 
 export default function SettingsScreen() {
   const [isRepairing, setIsRepairing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isBackingUp, setIsBackingUp] = useState(false);
+
+  const [isSelectingBackup, setIsSelectingBackup] = useState(false);
+  const [isRestoring, setIsRestoring] = useState(false);
+  const [selectedBackup, setSelectedBackup] = useState<ImportedBackup | null>(null);
 
   const handleRepairThumbnails = async () => {
     try {
@@ -129,8 +139,124 @@ export default function SettingsScreen() {
     );
   };
 
+  const handleCreateBackup = async () => {
+    if (isBackingUp) return;
+
+    try {
+      setIsBackingUp(true);
+
+      await backupFileService.createAndShareBackup();
+
+      console.log("Backup sharing completed.");
+    } catch (error) {
+      console.error("Backup creation failed:", error);
+
+      Alert.alert(
+        "Backup Failed",
+        error instanceof Error
+          ? error.message
+          : "Unable to create your backup."
+      );
+    } finally {
+      setIsBackingUp(false);
+    }
+  };
+
+  const handleSelectBackup = async () => {
+    if (isSelectingBackup || isRestoring || isBackingUp || isDeleting) {
+      return;
+    }
+
+    try {
+      setIsSelectingBackup(true);
+
+      const backup =
+        await backupImportService.selectAndValidateBackup();
+
+      if (!backup) {
+        return;
+      }
+
+      setSelectedBackup(backup);
+
+    } catch (error) {
+      console.error("Backup selection failed:", error);
+
+      Alert.alert(
+        "Invalid Backup",
+        error instanceof Error
+          ? error.message
+          : "Unable to read the selected backup."
+      );
+    } finally {
+      setIsSelectingBackup(false);
+    }
+  };
+
+  const performRestoreBackup = async () => {
+    if (!selectedBackup || isRestoring) return;
+
+    try {
+      setIsRestoring(true);
+
+      await restoreBackupService.restoreBackup(selectedBackup);
+
+      // Refresh all in-memory Zustand stores.
+      resetAllStores();
+
+      setSelectedBackup(null);
+
+      Alert.alert(
+        "Restore Completed",
+        "Your Kura backup has been successfully restored."
+      );
+    } catch (error) {
+      console.error("Backup restoration failed:", error);
+
+      Alert.alert(
+        "Restore Failed",
+        error instanceof Error
+          ? error.message
+          : "Unable to restore your backup."
+      );
+    } finally {
+      setIsRestoring(false);
+    }
+  };
+
+  const handleRestoreBackup = () => {
+    if (!selectedBackup || isRestoring) return;
+
+    Alert.alert(
+      "Replace All Existing Data?",
+      "Restoring this backup will replace all your current collections, items, custom lists, notes, tags, settings, and images.\n\nThis action cannot be undone.\n\nMake sure you have a backup of your current data before continuing.",
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Restore Backup",
+          style: "destructive",
+          onPress: () => {
+            void performRestoreBackup();
+          },
+        },
+      ]
+    );
+  };
+
   return (
     <SafeAreaView style={styles.container}>
+
+      <ScrollView
+        style={styles.scrollView}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+
+
+      
       <View style={styles.section}>
         <Text style={styles.sectionTitle}>Image Storage</Text>
 
@@ -176,6 +302,115 @@ export default function SettingsScreen() {
         </Pressable>
       </View>
 
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Backup & Restore</Text>
+
+        <Text style={styles.description}>
+          Create a backup of your collections, items, custom lists,
+          notes, tags, and images. Save it somewhere safe so you
+          can restore your data later.
+        </Text>
+
+        {isBackingUp ? (
+          <View style={styles.loading}>
+            <ActivityIndicator color="#2563EB" />
+            <Text>Creating backup...</Text>
+          </View>
+        ) : (
+          <Pressable
+            style={styles.backupButton}
+            onPress={handleCreateBackup}
+            accessibilityRole="button"
+          >
+            <Text style={styles.backupButtonText}>
+              Create & Share Backup
+            </Text>
+          </Pressable>
+        )}
+
+        <View style={styles.separator} />
+
+        <Text style={styles.description}>
+          Restore your collections, items, custom lists, and images
+          from a previously created Kura backup.
+        </Text>
+
+        {isSelectingBackup || isRestoring ? (
+          <View style={styles.loading}>
+            <ActivityIndicator color="#2563EB" />
+            <Text>
+              {isSelectingBackup
+                ? "Reading backup..."
+                : "Restoring your data..."}
+            </Text>
+          </View>
+        ) : (
+          <Pressable
+            style={styles.restoreButton}
+            onPress={handleSelectBackup}
+            accessibilityRole="button"
+          >
+            <Text style={styles.restoreButtonText}>
+              Select Backup to Restore
+            </Text>
+          </Pressable>
+        )}
+
+        {selectedBackup && (
+          <View style={styles.backupPreview}>
+            <Text style={styles.previewTitle}>
+              Backup Selected
+            </Text>
+
+            <Text style={styles.previewText}>
+              Created: {new Date(
+                selectedBackup.manifest.createdAt
+              ).toLocaleString()}
+            </Text>
+
+            <Text style={styles.previewText}>
+              App version: {selectedBackup.manifest.appVersion}
+            </Text>
+
+            <Text style={styles.previewText}>
+              Database version: {selectedBackup.manifest.databaseVersion}
+            </Text>
+
+            <Text style={styles.previewText}>
+              Collections: {selectedBackup.data.collections.length}
+            </Text>
+
+            <Text style={styles.previewText}>
+              Items: {selectedBackup.data.items.length}
+            </Text>
+
+            <Text style={styles.previewText}>
+              Images: {selectedBackup.manifest.imageCount.originals}
+            </Text>
+
+            <Pressable
+              style={styles.restoreConfirmButton}
+              onPress={handleRestoreBackup}
+              accessibilityRole="button"
+            >
+              <Text style={styles.restoreConfirmButtonText}>
+                Restore This Backup
+              </Text>
+            </Pressable>
+
+            <Pressable
+              style={styles.cancelRestoreButton}
+              onPress={() => setSelectedBackup(null)}
+              accessibilityRole="button"
+            >
+              <Text style={styles.cancelRestoreButtonText}>
+                Cancel
+              </Text>
+            </Pressable>
+          </View>
+        )}
+      </View>
+
       <View style={styles.dangerSection}>
         <Text style={styles.dangerTitle}>Danger Zone</Text>
 
@@ -203,6 +438,8 @@ export default function SettingsScreen() {
           </Pressable>
         )}
       </View>
+
+      </ScrollView>
     </SafeAreaView>
   );
 }
@@ -211,8 +448,16 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#F8F9FA",
+  },
+  scrollView: {
+    flex: 1,
+  },
+
+  content: {
     padding: 20,
+    paddingBottom: 30,
     gap: 20,
+    flexGrow: 1,
   },
   section: {
     backgroundColor: "#FFFFFF",
@@ -282,5 +527,82 @@ const styles = StyleSheet.create({
   navigationArrow: {
     color: "#64748B",
     fontSize: 24,
+  },
+
+  backupButton: {
+    backgroundColor: "#2563EB",
+    paddingVertical: 13,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    alignItems: "center",
+  },
+
+  backupButtonText: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "600",
+  },
+
+  restoreButton: {
+    backgroundColor: "#E0E7FF",
+    paddingVertical: 13,
+    paddingHorizontal: 16,
+    borderRadius: 8,
+    alignItems: "center",
+  },
+
+  restoreButtonText: {
+    color: "#2563EB",
+    fontSize: 15,
+    fontWeight: "600",
+  },
+
+  backupPreview: {
+    backgroundColor: "#F8FAFC",
+    borderRadius: 8,
+    padding: 14,
+    gap: 8,
+  },
+
+  previewTitle: {
+    fontSize: 16,
+    fontWeight: "600",
+    marginBottom: 4,
+  },
+
+  previewText: {
+    fontSize: 14,
+    color: "#475569",
+  },
+
+  restoreConfirmButton: {
+    backgroundColor: "#2563EB",
+    paddingVertical: 13,
+    borderRadius: 8,
+    alignItems: "center",
+    marginTop: 8,
+  },
+
+  restoreConfirmButtonText: {
+    color: "#FFFFFF",
+    fontSize: 15,
+    fontWeight: "600",
+  },
+
+  cancelRestoreButton: {
+    paddingVertical: 10,
+    alignItems: "center",
+  },
+
+  cancelRestoreButtonText: {
+    color: "#64748B",
+    fontSize: 14,
+    fontWeight: "600",
+  },
+
+  separator: {
+    height: 1,
+    backgroundColor: "#E5E7EB",
+    marginVertical: 4,
   },
 });

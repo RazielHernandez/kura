@@ -1,5 +1,5 @@
-
-import { useEffect } from "react";
+import { useCallback } from "react";
+import { useFocusEffect } from "expo-router";
 import {
   ActivityIndicator,
   FlatList,
@@ -30,9 +30,13 @@ export function CollectionsScreen() {
     (state) => state.loadCollections
   );
 
-  useEffect(() => {
-    loadCollections();
-  }, [loadCollections]);
+  useFocusEffect(
+    useCallback(() => {
+      loadCollections().catch(() => {
+        // The store already handles and records the error.
+      });
+    }, [loadCollections])
+  );
 
   return (
     <View style={styles.container}>
