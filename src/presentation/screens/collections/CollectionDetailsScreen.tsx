@@ -1,4 +1,4 @@
-import React, { useCallback } from "react";
+import React, { useCallback, useState } from "react";
 import { useFocusEffect, router } from "expo-router";
 import {
   ActivityIndicator,
@@ -12,6 +12,7 @@ import {
 
 import { useCollectionDetailsStore } from "../../../database/stores/collections/CollectionDetailsStore";
 import { useCollectionStore } from "../../../database/stores/collections/collectionStore";
+import { collectionExportFileService } from "../../../database/backup/CollectionExportFileService";
 
 interface CollectionDetailsScreenProps {
   collectionId: string;
@@ -56,6 +57,8 @@ export function CollectionDetailsScreen({
     (state) => state.clearError
   );
 
+  const [isExporting, setIsExporting] = useState(false);
+
   useFocusEffect(
     useCallback(() => {
       loadDetails(collectionId);
@@ -94,6 +97,25 @@ export function CollectionDetailsScreen({
         },
       ]
     );
+  };
+
+  const handleExportCollection = async () => {
+    try {
+      setIsExporting(true);
+
+      await collectionExportFileService.createAndShareCollectionExport(
+        collectionId
+      );
+    } catch (error) {
+      Alert.alert(
+        "Unable to Export Collection",
+        error instanceof Error
+          ? error.message
+          : "Something went wrong while exporting the collection."
+      );
+    } finally {
+      setIsExporting(false);
+    }
   };
 
   if (isLoading) {
@@ -152,6 +174,15 @@ export function CollectionDetailsScreen({
             }}
           >
             <Text style={styles.headerAction}>Edit</Text>
+          </Pressable>
+
+          <Pressable
+            onPress={handleExportCollection}
+            disabled={isExporting}
+          >
+            <Text style={styles.headerAction}>
+              {isExporting ? "Exporting..." : "Export"}
+            </Text>
           </Pressable>
         </View>
       </View>

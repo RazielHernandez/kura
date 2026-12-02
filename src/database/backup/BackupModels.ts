@@ -35,3 +35,17 @@ export interface BackupArchive {
 export interface ImportedBackup extends BackupArchive {
   files: Record<string, Uint8Array>;
 }
+
+export interface CollectionExportManifest {
+  format: "kura-collection";
+  formatVersion: number;
+  appVersion: string;
+  createdAt: string;
+  databaseVersion: number;
+  collectionName: string;
+  includedTables: string[];
+  imageCount: {
+    originals: number;
+    thumbnails: number;
+  };
+}

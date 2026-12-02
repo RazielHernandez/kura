@@ -311,6 +311,10 @@ export const migration001: Migration = {
     
     CREATE UNIQUE INDEX IF NOT EXISTS idx_custom_lists_active_name
     ON custom_lists(LOWER(TRIM(name)))
+    WHERE deletedAt IS NULL;
+
+    CREATE UNIQUE INDEX IF NOT EXISTS idx_collections_active_name
+    ON collections(LOWER(TRIM(name)))
     WHERE deletedAt IS NULL;`
     
 }

@@ -22,6 +22,9 @@ import { backupImportService } from "../../src/database/backup/BackupImportServi
 import { restoreBackupService } from "../../src/database/backup/RestoreBackupService";
 import { ImportedBackup } from "../../src/database/backup/BackupModels";
 
+import { importCollectionWorkflow } from "../../src/database/usecases/workflow/collections/ImportCollectionWorkflow";
+import { ImportedCollectionArchive } from "../../src/database/backup/CollectionImportService";
+
 export default function SettingsScreen() {
   const [isRepairing, setIsRepairing] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
@@ -30,6 +33,12 @@ export default function SettingsScreen() {
   const [isSelectingBackup, setIsSelectingBackup] = useState(false);
   const [isRestoring, setIsRestoring] = useState(false);
   const [selectedBackup, setSelectedBackup] = useState<ImportedBackup | null>(null);
+
+  const [isSelectingCollection, setIsSelectingCollection] = useState(false);
+  const [isImportingCollection, setIsImportingCollection] = useState(false);
+
+  const [selectedCollectionArchive, setSelectedCollectionArchive] =
+    useState<ImportedCollectionArchive | null>(null);
 
   const handleRepairThumbnails = async () => {
     try {
@@ -53,6 +62,94 @@ export default function SettingsScreen() {
     } finally {
       setIsRepairing(false);
     }
+  };
+
+  const handleSelectCollectionImport = async () => {
+    if (
+      isSelectingCollection ||
+      isImportingCollection ||
+      isRestoring ||
+      isBackingUp ||
+      isDeleting
+    ) {
+      return;
+    }
+
+    try {
+      setIsSelectingCollection(true);
+
+      const archive = await importCollectionWorkflow.selectArchive();
+
+      if (!archive) {
+        return;
+      }
+
+      setSelectedCollectionArchive(archive);
+    } catch (error) {
+      console.error("Collection import selection failed:", error);
+
+      Alert.alert(
+        "Invalid Collection Export",
+        error instanceof Error
+          ? error.message
+          : "Unable to read the selected collection export."
+      );
+    } finally {
+      setIsSelectingCollection(false);
+    }
+  };
+
+  const performImportCollection = async () => {
+    if (!selectedCollectionArchive || isImportingCollection) return;
+
+    try {
+      setIsImportingCollection(true);
+
+      const collection = await importCollectionWorkflow.execute(
+        selectedCollectionArchive
+      );
+
+      resetAllStores();
+
+      setSelectedCollectionArchive(null);
+
+      Alert.alert(
+        "Collection Imported",
+        `"${collection.name}" was successfully imported into Kura.`
+      );
+    } catch (error) {
+      console.error("Collection import failed:", error);
+
+      Alert.alert(
+        "Import Failed",
+        error instanceof Error
+          ? error.message
+          : "Unable to import the collection."
+      );
+    } finally {
+      setIsImportingCollection(false);
+    }
+  };
+
+  const handleImportCollection = () => {
+    if (!selectedCollectionArchive || isImportingCollection) return;
+
+    Alert.alert(
+      "Import Collection?",
+      `A new collection named "${selectedCollectionArchive.manifest.collectionName}" will be created.\n\nExisting collections and their data will not be replaced.\n\nContinue?`,
+      [
+        {
+          text: "Cancel",
+          style: "cancel",
+        },
+        {
+          text: "Import Collection",
+          onPress: () => {
+            void performImportCollection();
+          },
+        },
+      ]
+    );
   };
 
   const handleValidateImages = async () => {
@@ -409,6 +506,100 @@ export default function SettingsScreen() {
             </Pressable>
           </View>
         )}
+        
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Import Collection</Text>
+
+        <Text style={styles.description}>
+          Import a collection from a Kura export file. The collection and its
+          related data will be added without replacing your existing collections.
+        </Text>
+
+        <Pressable
+          style={[
+            styles.backupButton,
+            (isSelectingCollection ||
+              isImportingCollection ||
+              isRestoring ||
+              isBackingUp ||
+              isDeleting) &&
+              styles.disabledButton,
+          ]}
+          onPress={handleSelectCollectionImport}
+          disabled={
+            isSelectingCollection ||
+            isImportingCollection ||
+            isRestoring ||
+            isBackingUp ||
+            isDeleting
+          }
+        >
+          {isSelectingCollection ? (
+            <ActivityIndicator color="#FFFFFF" />
+          ) : (
+            <Text style={styles.backupButtonText}>
+              Select Collection Export
+            </Text>
+          )}
+        </Pressable>
+
+        {selectedCollectionArchive && (
+          <View style={styles.backupPreview}>
+            <Text style={styles.previewTitle}>
+              Collection Preview
+            </Text>
+
+            <Text style={styles.previewText}>
+              Name: {selectedCollectionArchive.manifest.collectionName}
+            </Text>
+
+            <Text style={styles.previewText}>
+              Items: {selectedCollectionArchive.data.items.length}
+            </Text>
+
+            <Text style={styles.previewText}>
+              Custom fields:{" "}
+              {selectedCollectionArchive.data.collection_fields.length}
+            </Text>
+
+            <Text style={styles.previewText}>
+              Tags: {selectedCollectionArchive.data.tags.length}
+            </Text>
+
+            <Text style={styles.previewText}>
+              Images: {selectedCollectionArchive.manifest.imageCount.originals}
+            </Text>
+
+            <Pressable
+              style={[
+                styles.restoreConfirmButton,
+                isImportingCollection && styles.disabledButton,
+              ]}
+              onPress={handleImportCollection}
+              disabled={isImportingCollection}
+            >
+              {isImportingCollection ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.restoreConfirmButtonText}>
+                  Import Collection
+                </Text>
+              )}
+            </Pressable>
+
+            <Pressable
+              style={styles.cancelRestoreButton}
+              onPress={() => setSelectedCollectionArchive(null)}
+              disabled={isImportingCollection}
+            >
+              <Text style={styles.cancelRestoreButtonText}>
+                Cancel
+              </Text>
+            </Pressable>
+          </View>
+        )}
       </View>
 
       <View style={styles.dangerSection}>
@@ -604,5 +795,9 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: "#E5E7EB",
     marginVertical: 4,
+  },
+
+  disabledButton: {
+    opacity: 0.5,
   },
 });
