@@ -2,6 +2,7 @@ import * as SQLite from "expo-sqlite";
 
 import { databaseService } from "../DatabaseService";
 import { BackupData } from "./BackupModels";
+import { CollectionImportError } from "./CollectionImportError";
 
 const INSERT_ORDER = [
   "collections",
@@ -59,27 +60,55 @@ const TABLE_COLUMNS = {
 >;
 
 class CollectionImportDatabaseService {
+  
   async importCollection(data: BackupData): Promise<void> {
     for (const table of INSERT_ORDER) {
-      if (!Array.isArray(data[table])) {
-        throw new Error(
-          `Invalid collection import data for table: ${table}`
+        if (!Array.isArray(data[table])) {
+        throw new CollectionImportError(
+            "INVALID_COLLECTION_DATA",
+            `Invalid collection import data for table: ${table}`
         );
-      }
+        }
     }
 
     if (data.collections.length !== 1) {
-      throw new Error(
+        throw new CollectionImportError(
+        "INVALID_COLLECTION_DATA",
         "A collection import must contain exactly one collection."
-      );
+        );
     }
 
-    await databaseService.transaction(async () => {
-      for (const table of INSERT_ORDER) {
-        await this.insertRows(table, data[table]);
-      }
-    });
+    try {
+        await databaseService.transaction(async () => {
+        for (const table of INSERT_ORDER) {
+            await this.insertRows(table, data[table]);
+        }
+        });
+    } catch (error) {
+        const message =
+        error instanceof Error ? error.message : String(error);
+
+        if (message.includes("idx_collections_active_name")) {
+        throw new CollectionImportError(
+            "DUPLICATE_COLLECTION_NAME",
+            "A collection with this name already exists."
+        );
+        }
+
+        if (/SQLITE_CONSTRAINT|constraint failed/i.test(message)) {
+        throw new CollectionImportError(
+            "DATABASE_CONSTRAINT",
+            "Some imported data conflicts with existing data. No changes were made."
+        );
+        }
+
+        throw new CollectionImportError(
+        "UNKNOWN",
+        "An unexpected database error occurred while importing the collection."
+        );
+    }
   }
+
 
   private async insertRows(
     table: (typeof INSERT_ORDER)[number],

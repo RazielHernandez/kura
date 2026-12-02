@@ -6,6 +6,7 @@ import { collectionImportDatabaseService } from "../../../backup/CollectionImpor
 
 import { Collection } from "../../../models/Collection";
 import { ImportedCollectionArchive } from "../../../backup/CollectionImportService";
+import { CollectionImportError } from "../../../backup/CollectionImportError";
 
 export class ImportCollectionWorkflow {
   async selectArchive(): Promise<ImportedCollectionArchive | null> {
@@ -16,25 +17,39 @@ export class ImportCollectionWorkflow {
     archive: ImportedCollectionArchive
   ): Promise<Collection> {
     const importedImages =
-      await collectionImportImagesService.importImages(archive);
+        await collectionImportImagesService.importImages(archive);
 
     try {
-      const preparedData =
+        const preparedData =
         collectionImportDataService.prepareImportedData(
-          importedImages.data
+            importedImages.data
         );
 
-      await collectionImportDatabaseService.importCollection(
+        await collectionImportDatabaseService.importCollection(
         preparedData
-      );
+        );
 
-      return preparedData.collections[0] as unknown as Collection;
+        return preparedData.collections[0] as unknown as Collection;
     } catch (error) {
-      await collectionImportImagesService.deleteCreatedImages(
-        importedImages.createdUris
-      );
+        try {
+        await collectionImportImagesService.deleteCreatedImages(
+            importedImages.createdUris
+        );
+        } catch (cleanupError) {
+        console.error(
+            "Failed to clean up imported collection images:",
+            cleanupError
+        );
+        }
 
-      throw error;
+        if (error instanceof CollectionImportError) {
+        throw error;
+        }
+
+        throw new CollectionImportError(
+        "INVALID_COLLECTION_DATA",
+        "The collection data could not be prepared or imported."
+        );
     }
   }
 }

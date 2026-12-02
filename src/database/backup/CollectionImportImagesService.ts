@@ -1,6 +1,7 @@
 import { BackupData } from "./BackupModels";
 import { ImportedCollectionArchive } from "./CollectionImportService";
 import { imageStorageService } from "../services/ImageStorageService";
+import { CollectionImportError } from "./CollectionImportError";
 
 interface ImportedImages {
   data: BackupData;
@@ -77,8 +78,14 @@ class CollectionImportImagesService {
         createdUris,
       };
     } catch (error) {
-      await this.deleteCreatedImages(createdUris);
-      throw error;
+        await this.deleteCreatedImages(createdUris);
+
+        console.error("Collection image import failed:", error);
+
+        throw new CollectionImportError(
+            "IMAGE_IMPORT_FAILED",
+            "Kura couldn't import the collection's images."
+        );
     }
   }
 

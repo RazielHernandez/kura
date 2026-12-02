@@ -24,6 +24,7 @@ import { ImportedBackup } from "../../src/database/backup/BackupModels";
 
 import { importCollectionWorkflow } from "../../src/database/usecases/workflow/collections/ImportCollectionWorkflow";
 import { ImportedCollectionArchive } from "../../src/database/backup/CollectionImportService";
+import { CollectionImportError } from "../../src/database/backup/CollectionImportError";
 
 export default function SettingsScreen() {
   const [isRepairing, setIsRepairing] = useState(false);
@@ -117,17 +118,70 @@ export default function SettingsScreen() {
         "Collection Imported",
         `"${collection.name}" was successfully imported into Kura.`
       );
-    } catch (error) {
-      console.error("Collection import failed:", error);
+   } catch (error) {
+      const { title, message } =
+        getCollectionImportErrorMessage(error);
 
-      Alert.alert(
-        "Import Failed",
-        error instanceof Error
-          ? error.message
-          : "Unable to import the collection."
-      );
+      if (
+        error instanceof CollectionImportError &&
+        error.code === "DUPLICATE_COLLECTION_NAME"
+      ) {
+        console.warn("Collection import prevented:", message);
+      } else {
+        console.error("Collection import failed:", error);
+      }
+
+      Alert.alert(title, message);
     } finally {
       setIsImportingCollection(false);
+    }
+  };
+
+  const getCollectionImportErrorMessage = (
+    error: unknown
+  ): { title: string; message: string } => {
+    if (!(error instanceof CollectionImportError)) {
+      return {
+        title: "Import Failed",
+        message: "An unexpected error occurred while importing the collection.",
+      };
+    }
+
+    switch (error.code) {
+      case "DUPLICATE_COLLECTION_NAME":
+        return {
+          title: "Collection Already Exists",
+          message:
+            "A collection with this name already exists. Rename the existing collection or change the name in the export before importing.",
+        };
+
+      case "DATABASE_CONSTRAINT":
+        return {
+          title: "Import Conflict",
+          message:
+            "Some imported data conflicts with existing data. No changes were made.",
+        };
+
+      case "IMAGE_IMPORT_FAILED":
+        return {
+          title: "Image Import Failed",
+          message:
+            "Kura couldn't import the collection's images. Please check your available storage and try again.",
+        };
+
+      case "INVALID_COLLECTION_DATA":
+        return {
+          title: "Invalid Collection Export",
+          message:
+            "The selected export contains invalid or unsupported collection data.",
+        };
+
+      default:
+        return {
+          title: "Import Failed",
+          message:
+            "An unexpected error occurred while importing the collection.",
+        };
     }
   };
 
