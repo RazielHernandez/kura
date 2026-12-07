@@ -1,3 +1,4 @@
+
 import { useEffect } from "react";
 import {
   ActivityIndicator,
@@ -8,8 +9,10 @@ import {
   View,
 } from "react-native";
 import { router } from "expo-router";
+
 import { useCustomListStore } from "../../../database/stores/customLists/customListStore";
 import { CustomList } from "../../../database/models/CustomList";
+import ScreenHeader from "../../components/common/ScreenHeader";
 
 export function CustomListsScreen() {
   const {
@@ -52,29 +55,17 @@ export function CustomListsScreen() {
     );
   };
 
-  return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>My Lists</Text>
-          <Text style={styles.subtitle}>
-            Organize your items into custom lists
-          </Text>
-        </View>
-
-        <Pressable
-          style={styles.addButton}
-          onPress={() => router.push("/(tabs)/custom-lists/new")}
-        >
-          <Text style={styles.addButtonText}>+ New</Text>
-        </Pressable>
-      </View>
-
-      {isLoading ? (
+  const renderEmptyState = () => {
+    if (isLoading) {
+      return (
         <View style={styles.centeredState}>
           <ActivityIndicator size="large" color="#2563EB" />
         </View>
-      ) : error ? (
+      );
+    }
+
+    if (error) {
+      return (
         <View style={styles.centeredState}>
           <Text style={styles.errorText}>{error}</Text>
 
@@ -82,30 +73,48 @@ export function CustomListsScreen() {
             <Text style={styles.retryText}>Try again</Text>
           </Pressable>
         </View>
-      ) : customLists.length === 0 ? (
-        <View style={styles.centeredState}>
-          <Text style={styles.emptyIcon}>☷</Text>
-          <Text style={styles.emptyTitle}>No lists yet</Text>
-          <Text style={styles.emptyDescription}>
-            Create your first list to organize items from your collections.
-          </Text>
+      );
+    }
 
-          <Pressable
-            style={styles.emptyButton}
-            onPress={() => router.push("/custom-lists/new")}
-          >
-            <Text style={styles.emptyButtonText}>Create your first list</Text>
-          </Pressable>
-        </View>
-      ) : (
-        <FlatList
-          data={customLists}
-          keyExtractor={(item) => item.id}
-          renderItem={renderList}
-          contentContainerStyle={styles.listContent}
-          showsVerticalScrollIndicator={false}
-        />
-      )}
+    return (
+      <View style={styles.centeredState}>
+        <Text style={styles.emptyIcon}>☷</Text>
+
+        <Text style={styles.emptyTitle}>No lists yet</Text>
+
+        <Text style={styles.emptyDescription}>
+          Create your first list to organize items from your collections.
+        </Text>
+
+        <Pressable
+          style={styles.emptyButton}
+          onPress={() => router.push("/custom-lists/new")}
+        >
+          <Text style={styles.emptyButtonText}>
+            Create your first list
+          </Text>
+        </Pressable>
+      </View>
+    );
+  };
+
+  return (
+    <View style={styles.container}>
+      <FlatList
+        data={isLoading || error ? [] : customLists}
+        keyExtractor={(item) => item.id}
+        renderItem={renderList}
+        ListHeaderComponent={
+          <ScreenHeader
+            title="My Lists"
+            subtitle="Organize your items into custom lists"
+            onAddPress={() => router.push("/(tabs)/custom-lists/new")}
+          />
+        }
+        ListEmptyComponent={renderEmptyState}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      />
     </View>
   );
 }
@@ -116,37 +125,10 @@ const styles = StyleSheet.create({
     backgroundColor: "#F8FAFC",
     paddingTop: 60,
   },
-  header: {
+  content: {
+    flexGrow: 1,
     paddingHorizontal: 24,
-    marginBottom: 28,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-  },
-  title: {
-    fontSize: 30,
-    fontWeight: "700",
-    color: "#0F172A",
-  },
-  subtitle: {
-    fontSize: 14,
-    color: "#64748B",
-    marginTop: 6,
-  },
-  addButton: {
-    backgroundColor: "#2563EB",
-    paddingHorizontal: 18,
-    paddingVertical: 11,
-    borderRadius: 12,
-  },
-  addButtonText: {
-    color: "#FFFFFF",
-    fontSize: 14,
-    fontWeight: "600",
-  },
-  listContent: {
-    paddingHorizontal: 24,
-    paddingBottom: 32,
+    paddingBottom: 40,
   },
   listCard: {
     backgroundColor: "#FFFFFF",
@@ -189,10 +171,11 @@ const styles = StyleSheet.create({
     marginLeft: 8,
   },
   centeredState: {
-    flex: 1,
+    flexGrow: 1,
     alignItems: "center",
     justifyContent: "center",
     paddingHorizontal: 32,
+    paddingVertical: 40,
   },
   emptyIcon: {
     fontSize: 42,

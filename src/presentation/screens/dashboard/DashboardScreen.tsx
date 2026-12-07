@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useDashboardStore } from "../../../database/stores/dashboard/dashboardStore";
 import { ItemWithCollection } from "../../../database/models/Item";
+import ScreenHeader from "../../components/common/ScreenHeader";
 
 function DashboardItemRow({
   item,
@@ -159,12 +160,7 @@ export function DashboardScreen() {
   }
 
   return (
-    <View
-      style={[
-        styles.container,
-        { paddingTop: insets.top + 12 },
-      ]}
-    >
+    <View style={styles.container}>
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -177,27 +173,10 @@ export function DashboardScreen() {
           />
         }
       >
-        <View style={styles.header}>
-          <View>
-            <Text style={styles.title}>Dashboard</Text>
-            <Text style={styles.subtitle}>
-              Your personal collection space
-            </Text>
-          </View>
 
-          <Pressable
-            style={styles.addButton}
-            onPress={handleCreateCollection}
-            accessibilityRole="button"
-            accessibilityLabel="Create collection"
-          >
-            <Ionicons
-              name="add"
-              size={27}
-              color="#FFFFFF"
-            />
-          </Pressable>
-        </View>
+        <ScreenHeader
+          title="Dashboard"
+          subtitle="Your personal collection space"/>
 
         {error && (
           <Pressable
@@ -302,17 +281,6 @@ export function DashboardScreen() {
 
         <View style={styles.section}>
 
-          {/* <View style={styles.sectionHeader}>
-            <View>
-              <Text style={styles.sectionTitle}>
-                Favorites
-              </Text>
-              <Text style={styles.sectionSubtitle}>
-                Your favorite items
-              </Text>
-            </View>
-          </View> */}
-
           <View style={styles.sectionHeader}>
             <View>
                 <Text style={styles.sectionTitle}>
@@ -395,6 +363,7 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#F8FAFC",
+    paddingTop: 60,
   },
   content: {
     paddingHorizontal: 24,
@@ -404,30 +373,6 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
     padding: 32,
-  },
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    marginBottom: 24,
-  },
-  title: {
-    fontSize: 30,
-    fontWeight: "700",
-    color: "#0F172A",
-  },
-  subtitle: {
-    fontSize: 14,
-    color: "#64748B",
-    marginTop: 5,
-  },
-  addButton: {
-    width: 46,
-    height: 46,
-    borderRadius: 15,
-    backgroundColor: "#2563EB",
-    alignItems: "center",
-    justifyContent: "center",
   },
   statsContainer: {
     flexDirection: "row",

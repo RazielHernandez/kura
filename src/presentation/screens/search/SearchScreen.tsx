@@ -14,6 +14,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useSearchStore } from "../../../database/stores/search/SearchStore";
 
+import ScreenHeader from "../../components/common/ScreenHeader"
+
 const MATCH_LABELS: Record<string, string> = {
   name: "Name",
   item: "Name",
@@ -82,60 +84,53 @@ export function SearchScreen() {
   };
 
   return (
-    <View
-      style={[
-        styles.container,
-        { paddingTop: insets.top + 12 },
-      ]}
-    >
-      <View style={styles.header}>
-        <Text style={styles.title}>Search</Text>
-        <Text style={styles.subtitle}>
-          Find collections, items, tags and notes.
-        </Text>
-      </View>
-
-      <View style={styles.searchContainer}>
-        <Ionicons
-          name="search-outline"
-          size={21}
-          color="#64748B"
-        />
-
-        <TextInput
-          style={styles.searchInput}
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Search your collections..."
-          placeholderTextColor="#94A3B8"
-          autoCapitalize="none"
-          autoCorrect={false}
-          returnKeyType="search"
-          accessibilityLabel="Search collections and items"
-          accessibilityHint="Search by name, description, custom field, tag, or note"
-        />
-
-        {query.length > 0 && (
-          <Pressable
-            onPress={() => setQuery("")}
-            hitSlop={10}
-            accessibilityRole="button"
-            accessibilityLabel="Clear search"
-          >
-            <Ionicons
-              name="close-circle"
-              size={20}
-              color="#94A3B8"
-            />
-          </Pressable>
-        )}
-      </View>
+    <View style={styles.container}>
 
       <ScrollView
         contentContainerStyle={styles.content}
-        keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
+
+        <ScreenHeader 
+            title="Search"
+            subtitle="Find collections, items, tags and notes." />
+
+        <View style={styles.searchContainer}>
+          <Ionicons
+            name="search-outline"
+            size={21}
+            color="#64748B"
+          />
+
+          <TextInput
+            style={styles.searchInput}
+            value={query}
+            onChangeText={setQuery}
+            placeholder="Search your collections..."
+            placeholderTextColor="#94A3B8"
+            autoCapitalize="none"
+            autoCorrect={false}
+            returnKeyType="search"
+            accessibilityLabel="Search collections and items"
+            accessibilityHint="Search by name, description, custom field, tag, or note"
+          />
+
+          {query.length > 0 && (
+            <Pressable
+              onPress={() => setQuery("")}
+              hitSlop={10}
+              accessibilityRole="button"
+              accessibilityLabel="Clear search"
+            >
+              <Ionicons
+                name="close-circle"
+                size={20}
+                color="#94A3B8"
+              />
+            </Pressable>
+          )}
+        </View>
+
         {!query.trim() ? (
           <View style={styles.emptyState}>
             <View style={styles.emptyIconContainer}>
@@ -336,20 +331,11 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#F8FAFC",
+    paddingTop: 60,
   },
-  header: {
+  content: {
     paddingHorizontal: 24,
-    paddingBottom: 20,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "700",
-    color: "#0F172A",
-  },
-  subtitle: {
-    fontSize: 14,
-    color: "#64748B",
-    marginTop: 5,
+    paddingBottom: 40,
   },
   searchContainer: {
     height: 52,
@@ -368,11 +354,6 @@ const styles = StyleSheet.create({
     fontSize: 15,
     color: "#0F172A",
     paddingVertical: 0,
-  },
-  content: {
-    padding: 24,
-    paddingBottom: 40,
-    flexGrow: 1,
   },
   section: {
     marginBottom: 28,

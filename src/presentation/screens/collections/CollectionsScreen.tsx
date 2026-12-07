@@ -1,5 +1,6 @@
+
 import { useCallback } from "react";
-import { useFocusEffect } from "expo-router";
+import { useFocusEffect, router } from "expo-router";
 import {
   ActivityIndicator,
   FlatList,
@@ -8,10 +9,10 @@ import {
   Text,
   View,
 } from "react-native";
-import { router } from "expo-router";
 
 import { useCollectionStore } from "../../../database/stores/collections/collectionStore";
 import { CollectionCard } from "../../components/collections/CollectionCard";
+import ScreenHeader from "../../components/common/ScreenHeader";
 
 export function CollectionsScreen() {
   const collections = useCollectionStore(
@@ -38,41 +39,20 @@ export function CollectionsScreen() {
     }, [loadCollections])
   );
 
-  return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>Collections</Text>
-          <Text style={styles.subtitle}>
-            Organize the things you love
-          </Text>
-        </View>
-
-       <View style={styles.headerActions}>
-          <Pressable
-            style={styles.deletedButton}
-            onPress={() => router.push("/collections/deleted")}
-          >
-            <Text style={styles.deletedButtonText}>Deleted</Text>
-          </Pressable>
-
-          <Pressable
-            style={styles.addButton}
-            onPress={() => router.push("/collections/new")}
-          >
-            <Text style={styles.addButtonText}>+</Text>
-          </Pressable>
-        </View>
-      </View>
-
-      {isLoading && collections.length === 0 ? (
+  const renderEmptyState = () => {
+    if (isLoading && collections.length === 0) {
+      return (
         <View style={styles.center}>
           <ActivityIndicator size="large" color="#2563EB" />
           <Text style={styles.statusText}>
             Loading collections...
           </Text>
         </View>
-      ) : error && collections.length === 0 ? (
+      );
+    }
+
+    if (error && collections.length === 0) {
+      return (
         <View style={styles.center}>
           <Text style={styles.errorText}>{error}</Text>
 
@@ -83,36 +63,57 @@ export function CollectionsScreen() {
             <Text style={styles.retryText}>Try again</Text>
           </Pressable>
         </View>
-      ) : collections.length === 0 ? (
-        <View style={styles.center}>
-          <Text style={styles.emptyIcon}>📦</Text>
-          <Text style={styles.emptyTitle}>
-            No collections yet
-          </Text>
-          <Text style={styles.statusText}>
-            Create your first collection to get started.
-          </Text>
+      );
+    }
 
-          <Pressable
-            style={styles.primaryButton}
-            onPress={() => router.push("/collections/new")}
-          >
-            <Text style={styles.primaryButtonText}>
-              Create Collection
-            </Text>
-          </Pressable>
-        </View>
-      ) : (
-        <FlatList
-          data={collections}
-          keyExtractor={(item) => item.id}
-          renderItem={({ item }) => (
-            <CollectionCard collection={item} />
-          )}
-          contentContainerStyle={styles.list}
-          showsVerticalScrollIndicator={false}
-        />
-      )}
+    return (
+      <View style={styles.center}>
+        <Text style={styles.emptyIcon}>📦</Text>
+
+        <Text style={styles.emptyTitle}>
+          No collections yet
+        </Text>
+
+        <Text style={styles.statusText}>
+          Create your first collection to get started.
+        </Text>
+
+        <Pressable
+          style={styles.primaryButton}
+          onPress={() => router.push("/collections/new")}
+        >
+          <Text style={styles.primaryButtonText}>
+            Create Collection
+          </Text>
+        </Pressable>
+      </View>
+    );
+  };
+
+  return (
+    <View style={styles.container}>
+      <FlatList
+        data={collections}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <CollectionCard collection={item} />
+        )}
+        ListHeaderComponent={
+          <ScreenHeader
+            title="Collections"
+            subtitle="Organize the things you love"
+            onDeletedPress={() =>
+              router.push("/collections/deleted")
+            }
+            onAddPress={() =>
+              router.push("/collections/new")
+            }
+          />
+        }
+        ListEmptyComponent={renderEmptyState}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      />
     </View>
   );
 }
@@ -123,38 +124,13 @@ const styles = StyleSheet.create({
     backgroundColor: "#F8FAFC",
     paddingTop: 60,
   },
-  header: {
+  content: {
+    flexGrow: 1,
     paddingHorizontal: 24,
-    paddingBottom: 24,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  title: {
-    fontSize: 30,
-    fontWeight: "700",
-    color: "#0F172A",
-  },
-  subtitle: {
-    marginTop: 6,
-    fontSize: 14,
-    color: "#64748B",
-  },
-  addButton: {
-    width: 48,
-    height: 48,
-    borderRadius: 16,
-    backgroundColor: "#2563EB",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  addButtonText: {
-    color: "#FFFFFF",
-    fontSize: 30,
-    lineHeight: 34,
+    paddingBottom: 40,
   },
   center: {
-    flex: 1,
+    flexGrow: 1,
     alignItems: "center",
     justifyContent: "center",
     padding: 32,
@@ -195,28 +171,5 @@ const styles = StyleSheet.create({
   primaryButtonText: {
     color: "#FFFFFF",
     fontWeight: "600",
-  },
-  list: {
-    paddingHorizontal: 24,
-    paddingBottom: 32,
-  },
-
-  headerActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 12,
-  },
-
-  deletedButton: {
-    paddingHorizontal: 12,
-    paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: "#E2E8F0",
-  },
-
-  deletedButtonText: {
-    color: "#475569",
-    fontWeight: "600",
-    fontSize: 13,
   },
 });
