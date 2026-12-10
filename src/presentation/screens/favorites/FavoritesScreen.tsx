@@ -13,56 +13,57 @@ import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useFavoritesStore } from "../../../database/stores/favorites/favoritesStore";
-import { ItemWithCollection } from "../../../database/models/Item";
+import FavoriteItemRow from "../../components/favorites/FavoriteItemRow";
+import ScreenContainer from "../../components/common/ScreenContainer";
 
-function FavoriteItemRow({
-  item,
-}: {
-  item: ItemWithCollection;
-}) {
-  const color = item.collectionColor ?? "#2563EB";
-  const icon = item.collectionIcon ?? "📦";
+// function FavoriteItemRow({
+//   item,
+// }: {
+//   item: ItemWithCollection;
+// }) {
+//   const color = item.collectionColor ?? "#2563EB";
+//   const icon = item.collectionIcon ?? "📦";
 
-  return (
-    <Pressable
-      style={styles.itemCard}
-      onPress={() =>
-        router.push(
-          `/collections/${item.collectionId}/items/${item.id}`
-        )
-      }
-      accessibilityRole="button"
-      accessibilityLabel={`Open ${item.name} in ${item.collectionName}`}
-    >
-      <View
-        style={[
-          styles.itemIcon,
-          { backgroundColor: `${color}20` },
-        ]}
-      >
-        <Text style={styles.itemEmoji}>{icon}</Text>
-      </View>
+//   return (
+//     <Pressable
+//       style={styles.itemCard}
+//       onPress={() =>
+//         router.push(
+//           `/collections/${item.collectionId}/items/${item.id}`
+//         )
+//       }
+//       accessibilityRole="button"
+//       accessibilityLabel={`Open ${item.name} in ${item.collectionName}`}
+//     >
+//       <View
+//         style={[
+//           styles.itemIcon,
+//           { backgroundColor: `${color}20` },
+//         ]}
+//       >
+//         <Text style={styles.itemEmoji}>{icon}</Text>
+//       </View>
 
-      <View style={styles.itemInfo}>
-        <Text style={styles.itemName} numberOfLines={1}>
-          {item.name}
-        </Text>
+//       <View style={styles.itemInfo}>
+//         <Text style={styles.itemName} numberOfLines={1}>
+//           {item.name}
+//         </Text>
 
-        <Text style={styles.collectionName} numberOfLines={1}>
-          {item.collectionName}
-        </Text>
-      </View>
+//         <Text style={styles.collectionName} numberOfLines={1}>
+//           {item.collectionName}
+//         </Text>
+//       </View>
 
-      <Ionicons name="star" size={18} color="#F59E0B" />
+//       <Ionicons name="star" size={18} color="#F59E0B" />
 
-      <Ionicons
-        name="chevron-forward"
-        size={18}
-        color="#94A3B8"
-      />
-    </Pressable>
-  );
-}
+//       <Ionicons
+//         name="chevron-forward"
+//         size={18}
+//         color="#94A3B8"
+//       />
+//     </Pressable>
+//   );
+// }
 
 export function FavoritesScreen() {
   const insets = useSafeAreaInsets();
@@ -82,30 +83,35 @@ export function FavoritesScreen() {
 
   if (items.length === 0 && isLoading) {
     return (
-      <View
+      <ScreenContainer>
+      {/* <View
         style={[
           styles.container,
           styles.center,
           { paddingTop: insets.top + 12 },
         ]}
-      >
+      > */}
         <ActivityIndicator size="large" color="#2563EB" />
         <Text style={styles.statusText}>
           Loading your favorites...
         </Text>
-      </View>
+      {/* </View> */}
+      </ScreenContainer>
     );
   }
 
   if (items.length === 0 && error) {
     return (
-      <View
+      <ScreenContainer>
+
+      
+      {/* <View
         style={[
           styles.container,
           styles.center,
           { paddingTop: insets.top + 12 },
         ]}
-      >
+      > */}
         <Ionicons
           name="alert-circle-outline"
           size={42}
@@ -126,12 +132,17 @@ export function FavoritesScreen() {
             Try again
           </Text>
         </Pressable>
-      </View>
+      {/* </View> */}
+
+      </ScreenContainer>
     );
   }
 
   return (
-    <View
+    <ScreenContainer>
+
+    
+    {/* <View
       style={[
         styles.container,
         { paddingTop: insets.top + 12 },
@@ -148,7 +159,7 @@ export function FavoritesScreen() {
             colors={["#2563EB"]}
           />
         }
-      >
+      > */}
         <View style={styles.header}>
           <View style={styles.headerIcon}>
             <Ionicons
@@ -219,20 +230,22 @@ export function FavoritesScreen() {
             </Pressable>
           </View>
         )}
-      </ScrollView>
-    </View>
+      {/* </ScrollView>
+    </View> */}
+
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F8FAFC",
-  },
-  content: {
-    paddingHorizontal: 24,
-    paddingBottom: 40,
-  },
+  // container: {
+  //   flex: 1,
+  //   backgroundColor: "#F8FAFC",
+  // },
+  // content: {
+  //   paddingHorizontal: 24,
+  //   paddingBottom: 40,
+  // },
   center: {
     justifyContent: "center",
     alignItems: "center",
@@ -266,40 +279,40 @@ const styles = StyleSheet.create({
     color: "#64748B",
     marginBottom: 14,
   },
-  itemCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 15,
-    padding: 14,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    gap: 12,
-  },
-  itemIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  itemEmoji: {
-    fontSize: 23,
-  },
-  itemInfo: {
-    flex: 1,
-  },
-  itemName: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#0F172A",
-  },
-  collectionName: {
-    fontSize: 12,
-    color: "#64748B",
-    marginTop: 4,
-  },
+  // itemCard: {
+  //   flexDirection: "row",
+  //   alignItems: "center",
+  //   backgroundColor: "#FFFFFF",
+  //   borderRadius: 15,
+  //   padding: 14,
+  //   marginBottom: 10,
+  //   borderWidth: 1,
+  //   borderColor: "#E2E8F0",
+  //   gap: 12,
+  // },
+  // itemIcon: {
+  //   width: 42,
+  //   height: 42,
+  //   borderRadius: 12,
+  //   alignItems: "center",
+  //   justifyContent: "center",
+  // },
+  // itemEmoji: {
+  //   fontSize: 23,
+  // },
+  // itemInfo: {
+  //   flex: 1,
+  // },
+  // itemName: {
+  //   fontSize: 14,
+  //   fontWeight: "600",
+  //   color: "#0F172A",
+  // },
+  // collectionName: {
+  //   fontSize: 12,
+  //   color: "#64748B",
+  //   marginTop: 4,
+  // },
   emptyState: {
     alignItems: "center",
     paddingHorizontal: 20,

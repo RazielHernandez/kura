@@ -16,23 +16,12 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Tag } from "../../../database/models/Tag";
 import { useTagStore } from "../../../database/stores/tags/TagStore";
+import { COLORS } from "../../../utils/constants";
+import ScreenContainer from "../../components/common/ScreenContainer";
 
 interface ManageTagsScreenProps {
   collectionId: string;
 }
-
-const TAG_COLORS = [
-  "#2563EB",
-  "#16A34A",
-  "#DC2626",
-  "#D97706",
-  "#9333EA",
-  "#DB2777",
-  "#0891B2",
-  "#475569",
-  "#0F172A",
-  "#64748B",
-];
 
 export function ManageTagsScreen({
   collectionId,
@@ -52,7 +41,7 @@ export function ManageTagsScreen({
   const [formVisible, setFormVisible] = useState(false);
   const [selectedTag, setSelectedTag] = useState<Tag | null>(null);
   const [name, setName] = useState("");
-  const [color, setColor] = useState(TAG_COLORS[0]);
+  const [color, setColor] = useState(COLORS[0]);
   const [localError, setLocalError] = useState<string | null>(null);
 
   useEffect(() => {
@@ -66,7 +55,7 @@ export function ManageTagsScreen({
   const openCreateForm = () => {
     setSelectedTag(null);
     setName("");
-    setColor(TAG_COLORS[0]);
+    setColor(COLORS[0]);
     setLocalError(null);
     clearError();
     setFormVisible(true);
@@ -75,7 +64,7 @@ export function ManageTagsScreen({
   const openEditForm = (tag: Tag) => {
     setSelectedTag(tag);
     setName(tag.name);
-    setColor(tag.color ?? TAG_COLORS[0]);
+    setColor(tag.color ?? COLORS[0]);
     setLocalError(null);
     clearError();
     setFormVisible(true);
@@ -131,17 +120,21 @@ export function ManageTagsScreen({
 
   if (isLoading && tags.length === 0) {
     return (
-      <SafeAreaView style={styles.screen}>
+      <ScreenContainer>
         <View style={styles.center}>
           <ActivityIndicator size="large" color="#2563EB" />
           <Text style={styles.statusText}>Loading tags...</Text>
         </View>
-      </SafeAreaView>
+      </ScreenContainer>
     );
   }
 
   return (
-    <SafeAreaView style={styles.screen}>
+
+    <ScreenContainer>
+
+    
+    {/* <SafeAreaView style={styles.screen}> */}
       <View style={styles.header}>
         <Pressable onPress={() => router.back()}>
           <Text style={styles.backText}>‹ Back</Text>
@@ -163,10 +156,10 @@ export function ManageTagsScreen({
         </View>
       )}
 
-      <ScrollView
+      {/* <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
-      >
+      > */}
         {tags.length === 0 && !error ? (
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyIcon}>🏷️</Text>
@@ -238,7 +231,7 @@ export function ManageTagsScreen({
             );
           })
         )}
-      </ScrollView>
+      {/* </ScrollView> */}
 
       {formVisible && (
         <View style={styles.formContainer}>
@@ -274,7 +267,7 @@ export function ManageTagsScreen({
           <Text style={styles.inputLabel}>Tag color</Text>
 
           <View style={styles.colorsContainer}>
-            {TAG_COLORS.map((tagColor) => (
+            {COLORS.map((tagColor) => (
               <Pressable
                 key={tagColor}
                 style={[
@@ -342,15 +335,17 @@ export function ManageTagsScreen({
           </View>
         </View>
       )}
-    </SafeAreaView>
+    {/* </SafeAreaView> */}
+
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: "#F8FAFC",
-  },
+  // screen: {
+  //   flex: 1,
+  //   backgroundColor: "#F8FAFC",
+  // },
   header: {
     minHeight: 60,
     paddingHorizontal: 20,

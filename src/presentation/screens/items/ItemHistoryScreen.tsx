@@ -2,7 +2,6 @@
 import { useEffect } from "react";
 import {
   ActivityIndicator,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -11,6 +10,7 @@ import { router } from "expo-router";
 
 import { ItemHistoryType } from "../../../database/models/ItemHistory";
 import { useItemHistoryStore } from "../../../database/stores/items/ItemHistoryStore";
+import ScreenContainer from "../../components/common/ScreenContainer";
 
 interface ItemHistoryScreenProps {
   itemId: string;
@@ -165,7 +165,11 @@ export function ItemHistoryScreen({
   }
 
   return (
-    <View style={styles.container}>
+
+    <ScreenContainer>
+
+    
+    {/* <View style={styles.container}> */}
       <View style={styles.header}>
         <Text
           style={styles.backButton}
@@ -181,10 +185,10 @@ export function ItemHistoryScreen({
         <View style={{ width: 40 }} />
       </View>
 
-      <ScrollView
+      {/* <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
-      >
+      > */}
         <View style={styles.intro}>
           <Text style={styles.title}>
             Activity Timeline
@@ -263,17 +267,19 @@ export function ItemHistoryScreen({
             })}
           </View>
         )}
-      </ScrollView>
-    </View>
+      {/* </ScrollView>
+    </View> */}
+
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F8FAFC",
-    paddingTop: 55,
-  },
+  // container: {
+  //   flex: 1,
+  //   backgroundColor: "#F8FAFC",
+  //   paddingTop: 55,
+  // },
   header: {
     height: 50,
     paddingHorizontal: 24,

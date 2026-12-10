@@ -11,6 +11,7 @@ import {
   ActivityIndicator,
   Alert,
 } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
 import { router } from "expo-router";
 import { useCollectionDetailsStore } from "../../../database/stores/collections/CollectionDetailsStore";
 import { useItemStore } from "../../../database/stores/items/ItemStore";
@@ -19,6 +20,8 @@ import { DynamicFieldInput } from "../../components/items/DynamicFieldInput";
 import { Image } from "react-native";
 import { imagePickerService } from "../../../database/services/ImagePickerService";
 import { SelectedImage } from "../../../database/services/ImagePickerService";
+import ScreenHeader from "../../components/common/ScreenHeader";
+import ScreenContainer from "../../components/common/ScreenContainer";
 
 
 interface CreateItemScreenProps {
@@ -196,18 +199,23 @@ export function CreateItemScreen({
     );
   }
 
+
   return (
-    <View style={styles.screen}>
+    <ScreenContainer>
+
+    
+    {/* <SafeAreaView
+      style={styles.screen}
+      edges={["top"]}
+    >
       <ScrollView
         contentContainerStyle={styles.content}
         keyboardShouldPersistTaps="handled"
-      >
-        <View style={styles.header}>
-          <Text style={styles.title}>New Item</Text>
-          <Text style={styles.subtitle}>
-            Add an item to {collection.name}
-          </Text>
-        </View>
+      > */}
+
+        <ScreenHeader
+          title="New Item"
+          subtitle={`Add an item to ${collection.name}`} />
 
         {/* Basic information */}
         <View style={styles.section}>
@@ -404,8 +412,8 @@ export function CreateItemScreen({
               {itemError}
             </Text>
           </View>
-        )}
-      </ScrollView>
+        )}   
+      {/* </ScrollView> */}
 
       {/* Bottom action */}
       <View style={styles.footer}>
@@ -426,7 +434,8 @@ export function CreateItemScreen({
           )}
         </Pressable>
       </View>
-    </View>
+    {/* </SafeAreaView> */}
+    </ScreenContainer>
   );
 }
 
@@ -437,26 +446,12 @@ const styles = StyleSheet.create({
   },
   content: {
     padding: 20,
-    paddingBottom: 32,
   },
   center: {
     flex: 1,
     justifyContent: "center",
     alignItems: "center",
     padding: 24,
-  },
-  header: {
-    marginBottom: 28,
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "700",
-    color: "#111827",
-  },
-  subtitle: {
-    fontSize: 14,
-    color: "#6B7280",
-    marginTop: 6,
   },
   section: {
     backgroundColor: "#FFFFFF",
@@ -509,8 +504,8 @@ const styles = StyleSheet.create({
     marginTop: 4,
   },
   footer: {
-    padding: 20,
-    paddingBottom: 28,
+    padding: 10,
+    // paddingBottom: 10,
     backgroundColor: "#FFFFFF",
     borderTopWidth: 1,
     borderTopColor: "#E5E7EB",

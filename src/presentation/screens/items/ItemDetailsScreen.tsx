@@ -4,14 +4,12 @@ import { Alert } from "react-native";
 import {
   View,
   Text,
-  Image,
   ScrollView,
   Pressable,
   StyleSheet,
   ActivityIndicator,
   Modal,
 } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { router, useFocusEffect } from "expo-router";
 import { useItemDetailsStore } from "../../../database/stores/items/ItemDetailsStore";
@@ -22,6 +20,7 @@ import { ItemImagePreview } from "../../components/images/ItemImagePreview";
 
 import { useCustomListStore } from "../../../database/stores/customLists/customListStore";
 import { useItemCustomListsStore } from "../../../database/stores/customLists/itemCustomListsStore";
+import ScreenContainer from "../../components/common/ScreenContainer";
 
 interface ItemDetailsScreenProps {
   itemId: string;
@@ -171,20 +170,20 @@ export function ItemDetailsScreen({
 
   if (isLoading) {
     return (
-      <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
+      <ScreenContainer>
         <View style={styles.center}>
           <ActivityIndicator size="large" />
           <Text style={styles.loadingText}>
             Loading item...
           </Text>
         </View>
-      </SafeAreaView>
+      </ScreenContainer>
     );
   }
 
   if (error || !item) {
     return (
-      <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
+      <ScreenContainer>
         <View style={styles.center}>
           <Text style={styles.errorText}>
             {error ?? "Item not found."}
@@ -199,19 +198,22 @@ export function ItemDetailsScreen({
             </Text>
           </Pressable>
         </View>
-      </SafeAreaView>
+      </ScreenContainer>
     );
   }
 
   return (
-    <SafeAreaView
+    <ScreenContainer>
+
+    
+    {/* <SafeAreaView
       style={styles.screen}
       edges={["top", "bottom"]}
     >
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
-      >
+      > */}
         {/* Item header */}
         <View style={styles.header}>
           <View style={styles.iconContainer}>
@@ -385,7 +387,7 @@ export function ItemDetailsScreen({
             <Text style={styles.actionText}>📜 History</Text>
           </Pressable>
         </View>
-      </ScrollView>
+      {/* </ScrollView> */}
 
       <Modal
         visible={selectedPreviewUri !== null}
@@ -509,21 +511,22 @@ export function ItemDetailsScreen({
           </View>
         </View>
       </Modal>
-    </SafeAreaView>
+    {/* </SafeAreaView> */}
+    </ScreenContainer>
     
   );
 }
 
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: "#F9FAFB",
-  },
-  content: {
-    padding: 20,
-    paddingBottom: 40,
-  },
+  // screen: {
+  //   flex: 1,
+  //   backgroundColor: "#F9FAFB",
+  // },
+  // content: {
+  //   padding: 20,
+  //   paddingBottom: 40,
+  // },
   center: {
     flex: 1,
     justifyContent: "center",

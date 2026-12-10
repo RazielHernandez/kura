@@ -18,6 +18,7 @@ import { useCollectionDetailsStore } from "../../../database/stores/collections/
 
 import { CollectionFieldList } from "../../components/collections/CollectionFieldList";
 import { CollectionFieldForm } from "../../components/collections/CollectionFieldForm";
+import { COLORS, DEFAULT_COLOR, ICONS } from "../../../utils/constants";
 
 export interface DraftCollectionField {
   id: string;
@@ -29,32 +30,6 @@ export interface DraftCollectionField {
 interface CreateCollectionScreenProps {
   collectionId?: string;
 }
-
-const DEFAULT_COLOR = "#2563EB";
-
-const COLLECTION_COLORS = [
-  "#2563EB",
-  "#16A34A",
-  "#DC2626",
-  "#9333EA",
-  "#EA580C",
-  "#0891B2",
-  "#DB2777",
-  "#64748B",
-];
-
-const COLLECTION_ICONS = [
-  "📦",
-  "📚",
-  "🎮",
-  "👕",
-  "🎨",
-  "⚽",
-  "💎",
-  "🧸",
-  "🎵",
-  "🚗",
-];
 
 export function CreateCollectionScreen({
   collectionId,
@@ -327,7 +302,7 @@ export function CreateCollectionScreen({
 
           <Text style={styles.label}>Icon</Text>
           <View style={styles.optionsRow}>
-            {COLLECTION_ICONS.map((item) => (
+            {ICONS.map((item) => (
               <Pressable
                 key={item}
                 style={[
@@ -343,7 +318,7 @@ export function CreateCollectionScreen({
 
           <Text style={styles.label}>Color</Text>
           <View style={styles.optionsRow}>
-            {COLLECTION_COLORS.map((item) => (
+            {COLORS.map((item) => (
               <Pressable
                 key={item}
                 style={[

@@ -13,6 +13,7 @@ import {
 import { useCollectionStore } from "../../../database/stores/collections/collectionStore";
 import { CollectionCard } from "../../components/collections/CollectionCard";
 import ScreenHeader from "../../components/common/ScreenHeader";
+import ScreenContainer from "../../components/common/ScreenContainer";
 
 export function CollectionsScreen() {
   const collections = useCollectionStore(
@@ -91,7 +92,8 @@ export function CollectionsScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <ScreenContainer scrollable={false}>
+    {/* <View style={styles.container}> */}
       <FlatList
         data={collections}
         keyExtractor={(item) => item.id}
@@ -114,18 +116,15 @@ export function CollectionsScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       />
-    </View>
+    {/* </View> */}
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F8FAFC",
-    paddingTop: 60,
-  },
   content: {
     flexGrow: 1,
+    paddingTop: 24,
     paddingHorizontal: 24,
     paddingBottom: 40,
   },

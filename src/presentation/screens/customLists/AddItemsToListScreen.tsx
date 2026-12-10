@@ -14,7 +14,7 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { useAddItemsStore } from "../../../database/stores/customLists/addItemsStore";
 import { useSearchStore } from "../../../database/stores/search/SearchStore";
-import { ItemWithCollection } from "../../../database/models/Item";
+import ScreenContainer from "../../components/common/ScreenContainer";
 
 const ACTIVE_COLOR = "#2563EB";
 
@@ -152,102 +152,138 @@ export function AddItemsToListScreen() {
     );
   };
 
-  return (
-    <View style={styles.container}>
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} style={styles.backButton}>
-          <Ionicons name="arrow-back" size={24} color="#1C1C1E" />
-        </Pressable>
-
-        <Text style={styles.title}>Add Items</Text>
-
-        <View style={styles.headerSpacer} />
-      </View>
-
-      <View style={styles.searchContainer}>
-        <Ionicons name="search" size={20} color="#8E8E93" />
-        <TextInput
-          style={styles.searchInput}
-          placeholder="Search items across collections"
-          value={query}
-          onChangeText={setQuery}
-          autoCapitalize="none"
-          returnKeyType="search"
-        />
-
-        {query.length > 0 && (
-          <Pressable onPress={clearSearch}>
-            <Ionicons name="close-circle" size={20} color="#8E8E93" />
-          </Pressable>
-        )}
-      </View>
-
-      <View style={styles.selectionHeader}>
-        <Text style={styles.sectionLabel}>
-          {query.trim() ? "Search Results" : "All Items"}
-        </Text>
-        <Text style={styles.selectionCount}>
-          {selectedIds.length} selected
-        </Text>
-      </View>
-
-      {isLoading || isSearching ? (
+  
+  const renderEmptyState = () => {
+    if (isLoading || isSearching) {
+      return (
         <View style={styles.centerContent}>
           <ActivityIndicator size="large" color={ACTIVE_COLOR} />
         </View>
-      ) : error && items.length === 0 ? (
+      );
+    }
+
+    if (error && items.length === 0) {
+      return (
         <View style={styles.centerContent}>
           <Text style={styles.errorText}>{error}</Text>
         </View>
-      ) : displayedItems.length === 0 ? (
-        <View style={styles.centerContent}>
-          <Ionicons name="cube-outline" size={42} color="#C7C7CC" />
-          <Text style={styles.emptyTitle}>
-            {query.trim() ? "No items found" : "No items available"}
+      );
+    }
+
+    return (
+      <View style={styles.centerContent}>
+        <Ionicons name="cube-outline" size={42} color="#C7C7CC" />
+
+        <Text style={styles.emptyTitle}>
+          {query.trim() ? "No items found" : "No items available"}
+        </Text>
+
+        <Text style={styles.emptyDescription}>
+          {query.trim()
+            ? "Try another search term."
+            : "Create some items in your collections first."}
+        </Text>
+      </View>
+    );
+  };
+
+  return (
+    <ScreenContainer scrollable={false}>
+      <View style={styles.container}>
+        {/* Header */}
+        <View style={styles.header}>
+          <Pressable
+            onPress={() => router.back()}
+            style={styles.backButton}
+          >
+            <Ionicons name="arrow-back" size={24} color="#1C1C1E" />
+          </Pressable>
+
+          <Text style={styles.title}>Add Items</Text>
+
+          <View style={styles.headerSpacer} />
+        </View>
+
+        {/* Search */}
+        <View style={styles.searchContainer}>
+          <Ionicons name="search" size={20} color="#8E8E93" />
+
+          <TextInput
+            style={styles.searchInput}
+            placeholder="Search items across collections"
+            value={query}
+            onChangeText={setQuery}
+            autoCapitalize="none"
+            returnKeyType="search"
+          />
+
+          {query.length > 0 && (
+            <Pressable onPress={clearSearch}>
+              <Ionicons
+                name="close-circle"
+                size={20}
+                color="#8E8E93"
+              />
+            </Pressable>
+          )}
+        </View>
+
+        {/* Selection information */}
+        <View style={styles.selectionHeader}>
+          <Text style={styles.sectionLabel}>
+            {query.trim() ? "Search Results" : "All Items"}
           </Text>
-          <Text style={styles.emptyDescription}>
-            {query.trim()
-              ? "Try another search term."
-              : "Create some items in your collections first."}
+
+          <Text style={styles.selectionCount}>
+            {selectedIds.length} selected
           </Text>
         </View>
-      ) : (
+
+        {/* Items */}
         <FlatList
-          data={displayedItems}
+          style={styles.list}
+          data={
+            isLoading || isSearching
+              ? []
+              : displayedItems
+          }
           keyExtractor={(item) => item.id}
           renderItem={renderItem}
+          ListEmptyComponent={renderEmptyState}
           contentContainerStyle={styles.listContent}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         />
-      )}
 
-      <View style={styles.footer}>
-        <Pressable
-          style={[
-            styles.addButton,
-            (selectedIds.length === 0 || isSaving) &&
-              styles.addButtonDisabled,
-          ]}
-          onPress={handleAddItems}
-          disabled={selectedIds.length === 0 || isSaving}
-        >
-          {isSaving ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Text style={styles.addButtonText}>
-              Add {selectedIds.length > 0 ? selectedIds.length : ""} Items
-            </Text>
-          )}
-        </Pressable>
+        {/* Fixed footer */}
+        <View style={styles.footer}>
+          <Pressable
+            style={[
+              styles.addButton,
+              (selectedIds.length === 0 || isSaving) &&
+                styles.addButtonDisabled,
+            ]}
+            onPress={handleAddItems}
+            disabled={selectedIds.length === 0 || isSaving}
+          >
+            {isSaving ? (
+              <ActivityIndicator color="#FFFFFF" />
+            ) : (
+              <Text style={styles.addButtonText}>
+                Add {selectedIds.length > 0 ? selectedIds.length : ""} Items
+              </Text>
+            )}
+          </Pressable>
+        </View>
       </View>
-    </View>
+    </ScreenContainer>
   );
 }
 
+  
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: "#F2F2F7",
   },
   header: {
     height: 58,
@@ -274,7 +310,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     backgroundColor: "#FFFFFF",
-    margin: 16,
+    marginHorizontal: 16,
+    marginTop: 16,
     marginBottom: 12,
     paddingHorizontal: 12,
     height: 46,
@@ -303,7 +340,11 @@ const styles = StyleSheet.create({
     color: ACTIVE_COLOR,
     fontWeight: "500",
   },
+  list: {
+    flex: 1,
+  },
   listContent: {
+    flexGrow: 1,
     paddingHorizontal: 16,
     paddingBottom: 20,
   },
@@ -334,7 +375,7 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   centerContent: {
-    flex: 1,
+    flexGrow: 1,
     alignItems: "center",
     justifyContent: "center",
     padding: 24,

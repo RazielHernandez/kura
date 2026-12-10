@@ -6,7 +6,6 @@ import {
   ScrollView,
   StyleSheet,
   Text,
-  TextInput,
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
@@ -15,6 +14,8 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useSearchStore } from "../../../database/stores/search/SearchStore";
 
 import ScreenHeader from "../../components/common/ScreenHeader"
+import SearchBar from "../../components/search/SearchBar";
+import ScreenContainer from "../../components/common/ScreenContainer";
 
 const MATCH_LABELS: Record<string, string> = {
   name: "Name",
@@ -84,52 +85,26 @@ export function SearchScreen() {
   };
 
   return (
-    <View style={styles.container}>
+
+    <ScreenContainer>
+
+    
+    {/* <View style={styles.container}>
 
       <ScrollView
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
-      >
+      > */}
 
         <ScreenHeader 
             title="Search"
             subtitle="Find collections, items, tags and notes." />
 
-        <View style={styles.searchContainer}>
-          <Ionicons
-            name="search-outline"
-            size={21}
-            color="#64748B"
-          />
-
-          <TextInput
-            style={styles.searchInput}
-            value={query}
-            onChangeText={setQuery}
-            placeholder="Search your collections..."
-            placeholderTextColor="#94A3B8"
-            autoCapitalize="none"
-            autoCorrect={false}
-            returnKeyType="search"
-            accessibilityLabel="Search collections and items"
-            accessibilityHint="Search by name, description, custom field, tag, or note"
-          />
-
-          {query.length > 0 && (
-            <Pressable
-              onPress={() => setQuery("")}
-              hitSlop={10}
-              accessibilityRole="button"
-              accessibilityLabel="Clear search"
-            >
-              <Ionicons
-                name="close-circle"
-                size={20}
-                color="#94A3B8"
-              />
-            </Pressable>
-          )}
-        </View>
+        <SearchBar
+          value={query}
+          onChangeText={setQuery}
+          placeholder="Search your collections..."
+        />
 
         {!query.trim() ? (
           <View style={styles.emptyState}>
@@ -322,39 +297,23 @@ export function SearchScreen() {
             )}
           </>
         )}
-      </ScrollView>
-    </View>
+      {/* </ScrollView>
+    </View> */}
+
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F8FAFC",
-    paddingTop: 60,
-  },
-  content: {
-    paddingHorizontal: 24,
-    paddingBottom: 40,
-  },
-  searchContainer: {
-    height: 52,
-    marginHorizontal: 24,
-    paddingHorizontal: 14,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 14,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  searchInput: {
-    flex: 1,
-    fontSize: 15,
-    color: "#0F172A",
-    paddingVertical: 0,
-  },
+  // container: {
+  //   flex: 1,
+  //   backgroundColor: "#F8FAFC",
+  //   paddingTop: 60,
+  // },
+  // content: {
+  //   paddingHorizontal: 24,
+  //   paddingBottom: 40,
+  // },
   section: {
     marginBottom: 28,
   },
@@ -492,7 +451,6 @@ const styles = StyleSheet.create({
     color: "#DC2626",
     marginTop: 10,
   },
-
   retryButton: {
     marginTop: 18,
     paddingHorizontal: 20,
@@ -500,7 +458,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: "#2563EB",
   },
-
   retryButtonText: {
     color: "#FFFFFF",
     fontSize: 14,

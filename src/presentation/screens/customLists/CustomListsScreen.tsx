@@ -12,6 +12,8 @@ import { router } from "expo-router";
 
 import { useCustomListStore } from "../../../database/stores/customLists/customListStore";
 import { CustomList } from "../../../database/models/CustomList";
+
+import ScreenContainer from "../../components/common/ScreenContainer";
 import ScreenHeader from "../../components/common/ScreenHeader";
 
 export function CustomListsScreen() {
@@ -99,7 +101,7 @@ export function CustomListsScreen() {
   };
 
   return (
-    <View style={styles.container}>
+    <ScreenContainer scrollable={false}>
       <FlatList
         data={isLoading || error ? [] : customLists}
         keyExtractor={(item) => item.id}
@@ -108,25 +110,21 @@ export function CustomListsScreen() {
           <ScreenHeader
             title="My Lists"
             subtitle="Organize your items into custom lists"
-            onAddPress={() => router.push("/(tabs)/custom-lists/new")}
+            onAddPress={() => router.push("/custom-lists/new")}
           />
         }
         ListEmptyComponent={renderEmptyState}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       />
-    </View>
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F8FAFC",
-    paddingTop: 60,
-  },
   content: {
     flexGrow: 1,
+    paddingTop: 24,
     paddingHorizontal: 24,
     paddingBottom: 40,
   },

@@ -11,34 +11,7 @@ import {
 import { router } from "expo-router";
 
 import { useCustomListStore } from "../../../database/stores/customLists/customListStore";
-
-const DEFAULT_COLOR = "#2563EB";
-
-const LIST_COLORS = [
-  "#2563EB",
-  "#16A34A",
-  "#DC2626",
-  "#9333EA",
-  "#EA580C",
-  "#0891B2",
-  "#DB2777",
-  "#64748B",
-];
-
-const LIST_ICONS = [
-  "📚",
-  "🎮",
-  "🎬",
-  "🎵",
-  "⚽",
-  "👕",
-  "💎",
-  "🧸",
-  "🎨",
-  "🚗",
-  "✈️",
-  "❤️",
-];
+import { COLORS, DEFAULT_COLOR, ICONS } from "../../../utils/constants";
 
 export function CreateCustomListScreen() {
   const createCustomList = useCustomListStore(
@@ -121,7 +94,7 @@ export function CreateCustomListScreen() {
         <Text style={styles.label}>Icon</Text>
 
         <View style={styles.optionsRow}>
-          {LIST_ICONS.map((item) => (
+          {ICONS.map((item) => (
             <Pressable
               key={item}
               style={[
@@ -138,7 +111,7 @@ export function CreateCustomListScreen() {
         <Text style={styles.label}>Color</Text>
 
         <View style={styles.optionsRow}>
-          {LIST_COLORS.map((item) => (
+          {COLORS.map((item) => (
             <Pressable
               key={item}
               style={[

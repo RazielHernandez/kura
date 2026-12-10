@@ -16,13 +16,13 @@ import { router } from "expo-router";
 import { useItemDetailsStore } from "../../../database/stores/items/ItemDetailsStore";
 import { useItemStore } from "../../../database/stores/items/ItemStore";
 import { DynamicFieldInput } from "../../components/items/DynamicFieldInput";
-import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Image } from "react-native";
 import { imagePickerService } from "../../../database/services/ImagePickerService";
 import { SelectedImage } from "../../../database/services/ImagePickerService";
 import { useItemImageStore } from "../../../database/stores/images/ItemImageStore";
 import { useTagStore } from "../../../database/stores/tags/TagStore";
+import ScreenContainer from "../../components/common/ScreenContainer";
 
 interface EditItemScreenProps {
   itemId: string;
@@ -312,48 +312,51 @@ export function EditItemScreen({
   if (isLoading || !initialized) {
     if (loadError) {
       return (
-        <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
+        <ScreenContainer>
           <View style={styles.center}>
             <Text style={styles.error}>{loadError}</Text>
           </View>
-        </SafeAreaView>
+         </ScreenContainer>
       );
     }
 
     return (
-      <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
+      <ScreenContainer>
         <View style={styles.center}>
           <ActivityIndicator size="large" />
           <Text style={styles.loadingText}>Loading item...</Text>
         </View>
-      </SafeAreaView>
+      </ScreenContainer>
     );
   }
 
   if (!item) {
     return (
-      <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
+      <ScreenContainer>
         <View style={styles.center}>
           <Text style={styles.error}>
             {loadError ?? "Item not found."}
           </Text>
         </View>
-      </SafeAreaView>
+      </ScreenContainer>
     );
   }
 
   return (
-    <SafeAreaView
+    <ScreenContainer>
+
+    
+    {/* <SafeAreaView
       style={styles.screen}
       edges={["top", "bottom"]}
     >
-      <View style={styles.screenContent}>
-        <ScrollView
+      <View style={styles.screenContent}> */}
+        {/* <ScrollView
           style={styles.scrollView}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
           showsVerticalScrollIndicator={false}
-        >
+        > */}
           <Text style={styles.title}>Edit Item</Text>
 
           <Text style={styles.subtitle}>
@@ -602,7 +605,7 @@ export function EditItemScreen({
               </Text>
             </View>
           )}
-        </ScrollView>
+        {/* </ScrollView> */}
 
         <View style={styles.footer}>
           <Pressable
@@ -622,26 +625,27 @@ export function EditItemScreen({
             )}
           </Pressable>
         </View>
-      </View>
-    </SafeAreaView>
+      {/* </View>
+    </SafeAreaView> */}
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: "#F9FAFB",
-  },
-  screenContent: {
-    flex: 1,
-  },
-  scrollView: {
-    flex: 1,
-  },
-  content: {
-    padding: 20,
-    paddingBottom: 32,
-  },
+  // screen: {
+  //   flex: 1,
+  //   backgroundColor: "#F9FAFB",
+  // },
+  // screenContent: {
+  //   flex: 1,
+  // },
+  // scrollView: {
+  //   flex: 1,
+  // },
+  // content: {
+  //   padding: 20,
+  //   paddingBottom: 32,
+  // },
   center: {
     flex: 1,
     justifyContent: "center",

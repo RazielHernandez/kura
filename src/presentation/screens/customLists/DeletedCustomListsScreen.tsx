@@ -13,6 +13,8 @@ import { router } from "expo-router";
 import { CustomList } from "../../../database/models/CustomList";
 import { customListRepository } from "../../../database/repositories/CustomListRepository";
 import { useCustomListStore } from "../../../database/stores/customLists/customListStore";
+import ScreenContainer from "../../components/common/ScreenContainer";
+import ScreenHeader from "../../components/common/ScreenHeader";
 
 export function DeletedCustomListsScreen() {
   const [lists, setLists] = useState<CustomList[]>([]);
@@ -120,14 +122,23 @@ export function DeletedCustomListsScreen() {
   const isBusy = restoringId !== null || deletingId !== null;
 
   return (
-    <View style={styles.container}>
+    <ScreenContainer>
+
+    
+    {/* <View style={styles.container}>
+
       <View style={styles.header}>
         <Pressable onPress={() => router.back()}>
           <Text style={styles.backButton}>‹ Back</Text>
         </Pressable>
 
         <Text style={styles.title}>Deleted Custom Lists</Text>
-      </View>
+      </View> */}
+
+      <ScreenHeader
+        title="Deleted Custom Lists"
+        subtitle="Manage your deleted custom lists"
+      />
 
       {isLoading ? (
         <View style={styles.center}>
@@ -156,17 +167,69 @@ export function DeletedCustomListsScreen() {
           </Text>
         </View>
       ) : (
-        <FlatList
-          data={lists}
-          keyExtractor={(item) => item.id}
-          contentContainerStyle={styles.list}
-          showsVerticalScrollIndicator={false}
-          renderItem={({ item }) => {
+        // <FlatList
+        //   data={lists}
+        //   keyExtractor={(item) => item.id}
+        //   contentContainerStyle={styles.list}
+        //   showsVerticalScrollIndicator={false}
+        //   renderItem={({ item }) => {
+        //     const isRestoring = restoringId === item.id;
+        //     const isDeleting = deletingId === item.id;
+
+        //     return (
+        //       <View style={styles.listCard}>
+        //         <View style={styles.listInfo}>
+        //           <Text style={styles.listIcon}>
+        //             {item.icon ?? "📚"}
+        //           </Text>
+
+        //           <View style={styles.listDetails}>
+        //             <Text style={styles.listName}>{item.name}</Text>
+        //           </View>
+        //         </View>
+
+        //         <View style={styles.actions}>
+        //           <Pressable
+        //             style={[
+        //               styles.restoreButton,
+        //               isBusy && styles.disabledButton,
+        //             ]}
+        //             disabled={isBusy}
+        //             onPress={() => handleRestore(item)}
+        //           >
+        //             {isRestoring ? (
+        //               <ActivityIndicator size="small" color="#FFFFFF" />
+        //             ) : (
+        //               <Text style={styles.restoreButtonText}>Restore</Text>
+        //             )}
+        //           </Pressable>
+
+        //           <Pressable
+        //             style={[
+        //               styles.deleteButton,
+        //               isBusy && styles.disabledButton,
+        //             ]}
+        //             disabled={isBusy}
+        //             onPress={() => handlePermanentDelete(item)}
+        //           >
+        //             {isDeleting ? (
+        //               <ActivityIndicator size="small" color="#FFFFFF" />
+        //             ) : (
+        //               <Text style={styles.deleteButtonText}>Delete</Text>
+        //             )}
+        //           </Pressable>
+        //         </View>
+        //       </View>
+        //     );
+        //   }}
+        // />
+        <View style={styles.list}>
+          {lists.map((item) => {
             const isRestoring = restoringId === item.id;
             const isDeleting = deletingId === item.id;
 
             return (
-              <View style={styles.listCard}>
+              <View key={item.id} style={styles.listCard}>
                 <View style={styles.listInfo}>
                   <Text style={styles.listIcon}>
                     {item.icon ?? "📚"}
@@ -210,10 +273,12 @@ export function DeletedCustomListsScreen() {
                 </View>
               </View>
             );
-          }}
-        />
+          })}
+        </View>
       )}
-    </View>
+    {/* </View> */}
+
+    </ScreenContainer>
   );
 }
 

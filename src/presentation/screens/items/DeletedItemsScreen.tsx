@@ -14,6 +14,7 @@ import { router } from "expo-router";
 import { Item } from "../../../database/models/Item";
 import { itemRepository } from "../../../database/repositories/ItemRepository";
 import { useItemStore } from "../../../database/stores/items/ItemStore";
+import ScreenContainer from "../../components/common/ScreenContainer";
 
 interface DeletedItemsScreenProps {
   collectionId: string;
@@ -128,7 +129,10 @@ export function DeletedItemsScreen({
   };
 
   return (
-    <View style={styles.container}>
+    <ScreenContainer>
+
+    
+    {/* <View style={styles.container}> */}
       <View style={styles.header}>
         <Pressable onPress={() => router.back()}>
           <Text style={styles.backButton}>‹ Back</Text>
@@ -272,16 +276,18 @@ export function DeletedItemsScreen({
           {storeError}
         </Text>
       )}
-    </View>
+    {/* </View> */}
+
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F8FAFC",
-    paddingTop: 55,
-  },
+  // container: {
+  //   flex: 1,
+  //   backgroundColor: "#F8FAFC",
+  //   paddingTop: 55,
+  // },
   header: {
     height: 50,
     paddingHorizontal: 24,

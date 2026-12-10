@@ -17,6 +17,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 import { ItemNote } from "../../../database/models/ItemNote";
 import { useItemNoteStore } from "../../../database/stores/notes/ItemNoteStore";
+import ScreenHeader from "../../components/common/ScreenHeader";
+import ScreenContainer from "../../components/common/ScreenContainer";
 
 interface ItemNotesScreenProps {
   itemId: string;
@@ -134,52 +136,34 @@ export function ItemNotesScreen({
   const isEditing = selectedNote !== null;
 
   return (
-    <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
-      {/* Header */}
-      <View style={styles.header}>
-        <View style={styles.headerText}>
-          <Text style={styles.title}>Notes</Text>
-          <Text style={styles.subtitle}>
-            {notes.length === 1
-              ? "1 note"
-              : `${notes.length} notes`}
-          </Text>
-        </View>
 
-        <Pressable
-          style={({ pressed }) => [
-            styles.addButton,
-            pressed && styles.pressed,
-          ]}
-          onPress={openCreateModal}
-          accessibilityRole="button"
-          accessibilityLabel="Add note"
-        >
-          <Text style={styles.addButtonIcon}>＋</Text>
-          <Text style={styles.addButtonText}>Add Note</Text>
-        </Pressable>
-      </View>
+    <ScreenContainer>
 
-      {/* Error */}
-      {error && (
-        <View style={styles.errorContainer}>
-          <Text style={styles.errorText}>{error}</Text>
-          <Pressable onPress={() => loadNotes(itemId)}>
-            <Text style={styles.retryText}>Retry</Text>
-          </Pressable>
-        </View>
-      )}
+    
+    {/* <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
 
-      {/* Notes */}
       <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={[
-          styles.content,
-          notes.length === 0 && styles.emptyContent,
-        ]}
+        contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
-        keyboardShouldPersistTaps="handled"
-      >
+      >  */}
+        <ScreenHeader
+          title="Notes"
+          subtitle={
+            notes.length === 1 ? "1 note" : `${notes.length} notes`
+          }
+          onAddPress={openCreateModal}
+        />
+
+        {/* Error */}
+        {error && (
+          <View style={styles.errorContainer}>
+            <Text style={styles.errorText}>{error}</Text>
+            <Pressable onPress={() => loadNotes(itemId)}>
+              <Text style={styles.retryText}>Retry</Text>
+            </Pressable>
+          </View>
+        )}
+
         {isLoading && notes.length === 0 ? (
           <View style={styles.center}>
             <ActivityIndicator size="large" color="#2563EB" />
@@ -256,7 +240,7 @@ export function ItemNotesScreen({
             </View>
           ))
         )}
-      </ScrollView>
+      {/* </ScrollView> */}
 
       {/* Create / Edit modal */}
       <Modal
@@ -367,15 +351,17 @@ export function ItemNotesScreen({
           </View>
         </KeyboardAvoidingView>
       </Modal>
-    </SafeAreaView>
+    {/* </SafeAreaView> */}
+
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
-    backgroundColor: "#F9FAFB",
-  },
+  // screen: {
+  //   flex: 1,
+  //   backgroundColor: "#F9FAFB",
+  // },
 
   header: {
     paddingHorizontal: 20,
@@ -428,9 +414,9 @@ const styles = StyleSheet.create({
     opacity: 0.75,
   },
 
-  scrollView: {
-    flex: 1,
-  },
+  // scrollView: {
+  //   flex: 1,
+  // },
 
   content: {
     paddingHorizontal: 20,

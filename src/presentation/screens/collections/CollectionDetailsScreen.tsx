@@ -392,8 +392,8 @@ const styles = StyleSheet.create({
   },
   collectionHeader: {
     alignItems: "center",
-    paddingVertical: 24,
-    marginBottom: 24,
+    paddingVertical: 12,
+    marginBottom: 12,
   },
   iconContainer: {
     width: 84,

@@ -2,78 +2,17 @@ import { useCallback } from "react";
 import {
   ActivityIndicator,
   Pressable,
-  RefreshControl,
-  ScrollView,
   StyleSheet,
   Text,
   View,
 } from "react-native";
 import { router, useFocusEffect } from "expo-router";
-import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
+import { Ionicons } from "@expo/vector-icons";
 import { useDashboardStore } from "../../../database/stores/dashboard/dashboardStore";
-import { ItemWithCollection } from "../../../database/models/Item";
 import ScreenHeader from "../../components/common/ScreenHeader";
-
-function DashboardItemRow({
-  item,
-}: {
-  item: ItemWithCollection;
-}) {
-  const color = item.collectionColor ?? "#2563EB";
-  const icon = item.collectionIcon ?? "📦";
-
-  const handlePress = () => {
-    router.push(
-      `/collections/${item.collectionId}/items/${item.id}`
-    );
-  };
-
-  return (
-    <Pressable
-      style={styles.itemCard}
-      onPress={handlePress}
-      accessibilityRole="button"
-      accessibilityLabel={`Open ${item.name} in ${item.collectionName}`}
-    >
-      <View
-        style={[
-          styles.itemIcon,
-          { backgroundColor: `${color}20` },
-        ]}
-      >
-        <Text style={styles.itemEmoji}>
-          {icon}
-        </Text>
-      </View>
-
-      <View style={styles.itemInfo}>
-        <Text style={styles.itemName} numberOfLines={1}>
-          {item.name}
-        </Text>
-
-        <Text style={styles.collectionName} numberOfLines={1}>
-          {item.collectionName}
-        </Text>
-      </View>
-
-      {item.favorite && (
-        <Ionicons
-          name="star"
-          size={16}
-          color="#F59E0B"
-        />
-      )}
-
-      <Ionicons
-        name="chevron-forward"
-        size={18}
-        color="#94A3B8"
-      />
-    </Pressable>
-  );
-}
+import ScreenContainer from "../../components/common/ScreenContainer";
+import DashboardItemRow from "../../components/dashboard/DashboardItemRow";
 
 export function DashboardScreen() {
   const insets = useSafeAreaInsets();
@@ -107,30 +46,18 @@ export function DashboardScreen() {
 
   if (!data && isLoading) {
     return (
-      <View
-        style={[
-          styles.container,
-          styles.center,
-          { paddingTop: insets.top + 12 },
-        ]}
-      >
+      <ScreenContainer>
         <ActivityIndicator size="large" color="#2563EB" />
         <Text style={styles.statusText}>
           Loading your Dashboard...
         </Text>
-      </View>
+      </ScreenContainer>
     );
   }
 
   if (!data && error) {
     return (
-      <View
-        style={[
-          styles.container,
-          styles.center,
-          { paddingTop: insets.top + 12 },
-        ]}
-      >
+      <ScreenContainer>
         <Ionicons
           name="alert-circle-outline"
           size={42}
@@ -151,7 +78,7 @@ export function DashboardScreen() {
             Try again
           </Text>
         </Pressable>
-      </View>
+      </ScreenContainer>
     );
   }
 
@@ -160,215 +87,192 @@ export function DashboardScreen() {
   }
 
   return (
-    <View style={styles.container}>
-      <ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-        refreshControl={
-          <RefreshControl
-            refreshing={isLoading}
-            onRefresh={loadDashboard}
-            tintColor="#2563EB"
-            colors={["#2563EB"]}
+    <ScreenContainer>
+      <ScreenHeader
+        title="Dashboard"
+        subtitle="Your personal collection space"/>
+
+      {error && (
+        <Pressable
+          style={styles.errorBanner}
+          onPress={loadDashboard}
+        >
+          <Ionicons
+            name="alert-circle-outline"
+            size={18}
+            color="#DC2626"
           />
-        }
-      >
+          <Text style={styles.errorBannerText}>
+            Couldn't refresh Dashboard. Tap to retry.
+          </Text>
+        </Pressable>
+      )}
 
-        <ScreenHeader
-          title="Dashboard"
-          subtitle="Your personal collection space"/>
+      {/* Overview */}
 
-        {error && (
-          <Pressable
-            style={styles.errorBanner}
-            onPress={loadDashboard}
-          >
+      <View style={styles.statsContainer}>
+        <View style={styles.statCard}>
+          <View style={styles.statIconBlue}>
             <Ionicons
-              name="alert-circle-outline"
-              size={18}
-              color="#DC2626"
+              name="albums-outline"
+              size={21}
+              color="#2563EB"
             />
-            <Text style={styles.errorBannerText}>
-              Couldn't refresh Dashboard. Tap to retry.
-            </Text>
-          </Pressable>
-        )}
-
-        {/* Overview */}
-
-        <View style={styles.statsContainer}>
-          <View style={styles.statCard}>
-            <View style={styles.statIconBlue}>
-              <Ionicons
-                name="albums-outline"
-                size={21}
-                color="#2563EB"
-              />
-            </View>
-
-            <Text style={styles.statValue}>
-              {data.collectionCount}
-            </Text>
-
-            <Text style={styles.statLabel}>
-              Collections
-            </Text>
           </View>
 
-          <View style={styles.statCard}>
-            <View style={styles.statIconPurple}>
-              <Ionicons
-                name="cube-outline"
-                size={21}
-                color="#7C3AED"
-              />
-            </View>
+          <Text style={styles.statValue}>
+            {data.collectionCount}
+          </Text>
 
-            <Text style={styles.statValue}>
-              {data.itemCount}
-            </Text>
-
-            <Text style={styles.statLabel}>
-              Items
-            </Text>
-          </View>
+          <Text style={styles.statLabel}>
+            Collections
+          </Text>
         </View>
 
-        {/* Recent Items */}
+        <View style={styles.statCard}>
+          <View style={styles.statIconPurple}>
+            <Ionicons
+              name="cube-outline"
+              size={21}
+              color="#7C3AED"
+            />
+          </View>
 
-        <View style={styles.section}>
-          <View style={styles.sectionHeader}>
-            <View>
+          <Text style={styles.statValue}>
+            {data.itemCount}
+          </Text>
+
+          <Text style={styles.statLabel}>
+            Items
+          </Text>
+        </View>
+      </View>
+
+      {/* Recent Items */}
+
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <View>
+            <Text style={styles.sectionTitle}>
+              Recently updated
+            </Text>
+            <Text style={styles.sectionSubtitle}>
+              Pick up where you left off
+            </Text>
+          </View>
+
+          <Pressable
+            onPress={handleOpenCollections}
+            accessibilityRole="button"
+            accessibilityLabel="View all collections"
+          >
+            <Text style={styles.seeAll}>Collections</Text>
+          </Pressable>
+        </View>
+
+        {data.recentItems.length > 0 ? (
+          data.recentItems.map((item) => (
+            <DashboardItemRow
+              key={item.id}
+              item={item}
+            />
+          ))
+        ) : (
+          <View style={styles.emptyCard}>
+            <Ionicons
+              name="time-outline"
+              size={26}
+              color="#94A3B8"
+            />
+            <Text style={styles.emptyText}>
+              Your recently updated items will appear here.
+            </Text>
+          </View>
+        )}
+      </View>
+
+      {/* Favorite Items */}
+
+      <View style={styles.section}>
+
+        <View style={styles.sectionHeader}>
+          <View>
               <Text style={styles.sectionTitle}>
-                Recently updated
+              Favorites
               </Text>
               <Text style={styles.sectionSubtitle}>
-                Pick up where you left off
+              Your favorite items
               </Text>
-            </View>
+          </View>
 
-            <Pressable
-              onPress={handleOpenCollections}
+          {data.favoriteItems.length > 0 && (
+              <Pressable
+              onPress={handleOpenFavorites}
               accessibilityRole="button"
-              accessibilityLabel="View all collections"
-            >
-              <Text style={styles.seeAll}>Collections</Text>
-            </Pressable>
-          </View>
-
-          {data.recentItems.length > 0 ? (
-            data.recentItems.map((item) => (
-              <DashboardItemRow
-                key={item.id}
-                item={item}
-              />
-            ))
-          ) : (
-            <View style={styles.emptyCard}>
-              <Ionicons
-                name="time-outline"
-                size={26}
-                color="#94A3B8"
-              />
-              <Text style={styles.emptyText}>
-                Your recently updated items will appear here.
-              </Text>
-            </View>
+              accessibilityLabel="View all favorite items"
+              >
+              <Text style={styles.seeAll}>See all</Text>
+              </Pressable>
           )}
         </View>
 
-        {/* Favorite Items */}
-
-        <View style={styles.section}>
-
-          <View style={styles.sectionHeader}>
-            <View>
-                <Text style={styles.sectionTitle}>
-                Favorites
-                </Text>
-                <Text style={styles.sectionSubtitle}>
-                Your favorite items
-                </Text>
-            </View>
-
-            {data.favoriteItems.length > 0 && (
-                <Pressable
-                onPress={handleOpenFavorites}
-                accessibilityRole="button"
-                accessibilityLabel="View all favorite items"
-                >
-                <Text style={styles.seeAll}>See all</Text>
-                </Pressable>
-            )}
-          </View>
-
-          {data.favoriteItems.length > 0 ? (
-            data.favoriteItems.map((item) => (
-              <DashboardItemRow
-                key={item.id}
-                item={item}
-              />
-            ))
-          ) : (
-            <View style={styles.emptyCard}>
-              <Ionicons
-                name="star-outline"
-                size={26}
-                color="#94A3B8"
-              />
-              <Text style={styles.emptyText}>
-                Items you mark as favorites will appear here.
-              </Text>
-            </View>
-          )}
-        </View>
-
-        {/* Empty Dashboard */}
-
-        {data.collectionCount === 0 && (
-          <View style={styles.emptyDashboard}>
-            <View style={styles.emptyDashboardIcon}>
-              <Ionicons
-                name="albums-outline"
-                size={34}
-                color="#2563EB"
-              />
-            </View>
-
-            <Text style={styles.emptyDashboardTitle}>
-              Start building your collections
+        {data.favoriteItems.length > 0 ? (
+          data.favoriteItems.map((item) => (
+            <DashboardItemRow
+              key={item.id}
+              item={item}
+            />
+          ))
+        ) : (
+          <View style={styles.emptyCard}>
+            <Ionicons
+              name="star-outline"
+              size={26}
+              color="#94A3B8"
+            />
+            <Text style={styles.emptyText}>
+              Items you mark as favorites will appear here.
             </Text>
-
-            <Text style={styles.emptyDashboardDescription}>
-              Create your first collection and start organizing
-              the things you love.
-            </Text>
-
-            <Pressable
-              style={styles.primaryButton}
-              onPress={handleCreateCollection}
-            >
-              <Text style={styles.primaryButtonText}>
-                Create Collection
-              </Text>
-            </Pressable>
           </View>
         )}
-      </ScrollView>
-    </View>
+      </View>
+
+      {/* Empty Dashboard */}
+
+      {data.collectionCount === 0 && (
+        <View style={styles.emptyDashboard}>
+          <View style={styles.emptyDashboardIcon}>
+            <Ionicons
+              name="albums-outline"
+              size={34}
+              color="#2563EB"
+            />
+          </View>
+
+          <Text style={styles.emptyDashboardTitle}>
+            Start building your collections
+          </Text>
+
+          <Text style={styles.emptyDashboardDescription}>
+            Create your first collection and start organizing
+            the things you love.
+          </Text>
+
+          <Pressable
+            style={styles.primaryButton}
+            onPress={handleCreateCollection}
+          >
+            <Text style={styles.primaryButtonText}>
+              Create Collection
+            </Text>
+          </Pressable>
+        </View>
+      )}
+    </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F8FAFC",
-    paddingTop: 60,
-  },
-  content: {
-    paddingHorizontal: 24,
-    paddingBottom: 40,
-  },
   center: {
     justifyContent: "center",
     alignItems: "center",
@@ -438,41 +342,6 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: "600",
     color: "#2563EB",
-  },
-  itemCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 15,
-    padding: 14,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    gap: 12,
-  },
-  itemIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
-    backgroundColor: "#EFF6FF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  itemInfo: {
-    flex: 1,
-  },
-  itemEmoji: {
-    fontSize: 23,
-  },
-  itemName: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#0F172A",
-  },
-  collectionName: {
-    fontSize: 12,
-    color: "#64748B",
-    marginTop: 4,
   },
   emptyCard: {
     backgroundColor: "#FFFFFF",
