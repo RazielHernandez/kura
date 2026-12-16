@@ -110,6 +110,8 @@ export function CustomListsScreen() {
           <ScreenHeader
             title="My Lists"
             subtitle="Organize your items into custom lists"
+            icon="list-outline"
+            iconColor="#2563EB"
             onAddPress={() => router.push("/custom-lists/new")}
           />
         }

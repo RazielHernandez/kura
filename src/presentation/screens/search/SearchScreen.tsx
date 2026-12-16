@@ -88,232 +88,216 @@ export function SearchScreen() {
 
     <ScreenContainer>
 
-    
-    {/* <View style={styles.container}>
-
-      <ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      > */}
-
-        <ScreenHeader 
-            title="Search"
-            subtitle="Find collections, items, tags and notes." />
-
-        <SearchBar
-          value={query}
-          onChangeText={setQuery}
-          placeholder="Search your collections..."
+      <ScreenHeader 
+          title="Search"
+          subtitle="Find collections, items, tags and notes." 
+          icon="search-outline"
+          iconColor="#2563EB"
         />
 
-        {!query.trim() ? (
-          <View style={styles.emptyState}>
-            <View style={styles.emptyIconContainer}>
-              <Ionicons
-                name="search-outline"
-                size={34}
-                color="#2563EB"
-              />
-            </View>
+      <SearchBar
+        value={query}
+        onChangeText={setQuery}
+        placeholder="Search your collections..."
+      />
 
-            <Text style={styles.emptyTitle}>
-              Search your items
-            </Text>
-
-            <Text style={styles.emptyDescription}>
-              Search by item name, description, custom field,
-              tag or note.
-            </Text>
-          </View>
-        ) : isDebouncing || isLoading ? (
-          <View style={styles.statusContainer}>
-            <ActivityIndicator size="large" color="#2563EB" />
-            <Text style={styles.statusText}>Searching...</Text>
-          </View>
-        ) : error ? (
-          <View style={styles.statusContainer}>
+      {!query.trim() ? (
+        <View style={styles.emptyState}>
+          <View style={styles.emptyIconContainer}>
             <Ionicons
-              name="alert-circle-outline"
-              size={32}
-              color="#DC2626"
+              name="search-outline"
+              size={34}
+              color="#2563EB"
             />
-            <Text style={styles.errorTitle}>
-              Unable to search
-            </Text>
-            <Text style={styles.statusText}>{error}</Text>
-
-            <Pressable
-              style={styles.retryButton}
-              onPress={() => search(query)}
-            >
-              <Text style={styles.retryButtonText}>
-                Try again
-              </Text>
-            </Pressable>
           </View>
-        ) : !hasResults ? (
-          <View style={styles.emptyState}>
-            <View style={styles.emptyIconContainer}>
-              <Ionicons
-                name="file-tray-outline"
-                size={34}
-                color="#64748B"
-              />
-            </View>
 
-            <Text style={styles.emptyTitle}>
-              No results found
-            </Text>
+          <Text style={styles.emptyTitle}>
+            Search your items
+          </Text>
 
-            <Text style={styles.emptyDescription}>
-              Try another search term.
+          <Text style={styles.emptyDescription}>
+            Search by item name, description, custom field,
+            tag or note.
+          </Text>
+        </View>
+      ) : isDebouncing || isLoading ? (
+        <View style={styles.statusContainer}>
+          <ActivityIndicator size="large" color="#2563EB" />
+          <Text style={styles.statusText}>Searching...</Text>
+        </View>
+      ) : error ? (
+        <View style={styles.statusContainer}>
+          <Ionicons
+            name="alert-circle-outline"
+            size={32}
+            color="#DC2626"
+          />
+          <Text style={styles.errorTitle}>
+            Unable to search
+          </Text>
+          <Text style={styles.statusText}>{error}</Text>
+
+          <Pressable
+            style={styles.retryButton}
+            onPress={() => search(query)}
+          >
+            <Text style={styles.retryButtonText}>
+              Try again
             </Text>
+          </Pressable>
+        </View>
+      ) : !hasResults ? (
+        <View style={styles.emptyState}>
+          <View style={styles.emptyIconContainer}>
+            <Ionicons
+              name="file-tray-outline"
+              size={34}
+              color="#64748B"
+            />
           </View>
-        ) : (
-          <>
-            {results.collections.length > 0 && (
-              <View style={styles.section}>
-                <View style={styles.sectionHeader}>
-                  <Text style={styles.sectionTitle}>
-                    Collections
-                  </Text>
-                  <Text style={styles.count}>
-                    {results.collections.length}
-                  </Text>
-                </View>
 
-                {results.collections.map((collection) => (
-                  <Pressable
-                    key={collection.collectionId}
-                    style={styles.resultCard}
-                    onPress={() =>
-                      handleOpenCollection(collection.collectionId)
-                    }
-                    accessibilityRole="button"
-                    accessibilityLabel={`Open collection ${collection.collectionName}`}
-                  >
-                    <View style={styles.collectionIcon}>
-                      <Ionicons
-                        name="albums-outline"
-                        size={21}
-                        color="#2563EB"
-                      />
-                    </View>
+          <Text style={styles.emptyTitle}>
+            No results found
+          </Text>
 
-                    <View style={styles.resultInfo}>
-                      <Text style={styles.resultTitle}>
-                        {collection.collectionName}
-                      </Text>
-
-                      {collection.description ? (
-                        <Text
-                          style={styles.resultDescription}
-                          numberOfLines={2}
-                        >
-                          {collection.description}
-                        </Text>
-                      ) : null}
-
-                      <MatchIndicators
-                        matches={[collection.matchedBy]}
-                      />
-                    </View>
-
-                    <Ionicons
-                      name="chevron-forward"
-                      size={19}
-                      color="#94A3B8"
-                    />
-                  </Pressable>
-                ))}
+          <Text style={styles.emptyDescription}>
+            Try another search term.
+          </Text>
+        </View>
+      ) : (
+        <>
+          {results.collections.length > 0 && (
+            <View style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>
+                  Collections
+                </Text>
+                <Text style={styles.count}>
+                  {results.collections.length}
+                </Text>
               </View>
-            )}
 
-            {results.items.length > 0 && (
-              <View style={styles.section}>
-                <View style={styles.sectionHeader}>
-                  <Text style={styles.sectionTitle}>
-                    Items
-                  </Text>
-                  <Text style={styles.count}>
-                    {results.items.length}
-                  </Text>
-                </View>
+              {results.collections.map((collection) => (
+                <Pressable
+                  key={collection.collectionId}
+                  style={styles.resultCard}
+                  onPress={() =>
+                    handleOpenCollection(collection.collectionId)
+                  }
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open collection ${collection.collectionName}`}
+                >
+                  <View style={styles.collectionIcon}>
+                    <Ionicons
+                      name="albums-outline"
+                      size={21}
+                      color="#2563EB"
+                    />
+                  </View>
 
-                {results.items.map((item) => (
-                  <Pressable
-                    key={item.itemId}
-                    style={styles.resultCard}
-                    onPress={() =>
-                      handleOpenItem(item.collectionId, item.itemId)
-                    }
-                    accessibilityRole="button"
-                    accessibilityLabel={`Open item ${item.itemName} in ${item.collectionName}`}
-                  >
-                    <View style={styles.itemIcon}>
-                      <Ionicons
-                        name="cube-outline"
-                        size={21}
-                        color="#64748B"
-                      />
-                    </View>
+                  <View style={styles.resultInfo}>
+                    <Text style={styles.resultTitle}>
+                      {collection.collectionName}
+                    </Text>
 
-                    <View style={styles.resultInfo}>
-                      <View style={styles.itemTitleRow}>
-                        <Text
-                          style={styles.resultTitle}
-                          numberOfLines={1}
-                        >
-                          {item.itemName}
-                        </Text>
-
-                        {item.favorite && (
-                          <Ionicons
-                            name="star"
-                            size={15}
-                            color="#F59E0B"
-                          />
-                        )}
-                      </View>
-
+                    {collection.description ? (
                       <Text
-                        style={styles.collectionName}
+                        style={styles.resultDescription}
+                        numberOfLines={2}
+                      >
+                        {collection.description}
+                      </Text>
+                    ) : null}
+
+                    <MatchIndicators
+                      matches={[collection.matchedBy]}
+                    />
+                  </View>
+
+                  <Ionicons
+                    name="chevron-forward"
+                    size={19}
+                    color="#94A3B8"
+                  />
+                </Pressable>
+              ))}
+            </View>
+          )}
+
+          {results.items.length > 0 && (
+            <View style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>
+                  Items
+                </Text>
+                <Text style={styles.count}>
+                  {results.items.length}
+                </Text>
+              </View>
+
+              {results.items.map((item) => (
+                <Pressable
+                  key={item.itemId}
+                  style={styles.resultCard}
+                  onPress={() =>
+                    handleOpenItem(item.collectionId, item.itemId)
+                  }
+                  accessibilityRole="button"
+                  accessibilityLabel={`Open item ${item.itemName} in ${item.collectionName}`}
+                >
+                  <View style={styles.itemIcon}>
+                    <Ionicons
+                      name="cube-outline"
+                      size={21}
+                      color="#64748B"
+                    />
+                  </View>
+
+                  <View style={styles.resultInfo}>
+                    <View style={styles.itemTitleRow}>
+                      <Text
+                        style={styles.resultTitle}
                         numberOfLines={1}
                       >
-                        {item.collectionName}
+                        {item.itemName}
                       </Text>
 
-                      <MatchIndicators matches={item.matchedBy} />
+                      {item.favorite && (
+                        <Ionicons
+                          name="star"
+                          size={15}
+                          color="#F59E0B"
+                        />
+                      )}
                     </View>
 
-                    <Ionicons
-                      name="chevron-forward"
-                      size={19}
-                      color="#94A3B8"
-                    />
-                  </Pressable>
-                ))}
-              </View>
-            )}
-          </>
-        )}
-      {/* </ScrollView>
-    </View> */}
+                    <Text
+                      style={styles.collectionName}
+                      numberOfLines={1}
+                    >
+                      {item.collectionName}
+                    </Text>
+
+                    <MatchIndicators matches={item.matchedBy} />
+                  </View>
+
+                  <Ionicons
+                    name="chevron-forward"
+                    size={19}
+                    color="#94A3B8"
+                  />
+                </Pressable>
+              ))}
+            </View>
+          )}
+        </>
+      )}
 
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  // container: {
-  //   flex: 1,
-  //   backgroundColor: "#F8FAFC",
-  //   paddingTop: 60,
-  // },
-  // content: {
-  //   paddingHorizontal: 24,
-  //   paddingBottom: 40,
-  // },
   section: {
     marginBottom: 28,
   },

@@ -93,7 +93,6 @@ export function CollectionsScreen() {
 
   return (
     <ScreenContainer scrollable={false}>
-    {/* <View style={styles.container}> */}
       <FlatList
         data={collections}
         keyExtractor={(item) => item.id}
@@ -103,7 +102,8 @@ export function CollectionsScreen() {
         ListHeaderComponent={
           <ScreenHeader
             title="Collections"
-            subtitle="Organize the things you love"
+            subtitle="Organize the things you love into collections"
+            icon="albums-outline"
             onDeletedPress={() =>
               router.push("/collections/deleted")
             }
@@ -116,7 +116,6 @@ export function CollectionsScreen() {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       />
-    {/* </View> */}
     </ScreenContainer>
   );
 }

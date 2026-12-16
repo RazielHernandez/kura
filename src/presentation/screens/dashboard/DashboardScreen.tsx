@@ -41,7 +41,7 @@ export function DashboardScreen() {
   };
 
   const handleOpenFavorites = () => {
-    router.push("/favorites");
+    router.push("/home/favorites");
   };
 
   if (!data && isLoading) {
@@ -90,7 +90,10 @@ export function DashboardScreen() {
     <ScreenContainer>
       <ScreenHeader
         title="Dashboard"
-        subtitle="Your personal collection space"/>
+        subtitle="Your personal collection space"
+        icon="home-outline"
+        iconColor="#2563EB"
+      />
 
       {error && (
         <Pressable
@@ -207,11 +210,11 @@ export function DashboardScreen() {
 
           {data.favoriteItems.length > 0 && (
               <Pressable
-              onPress={handleOpenFavorites}
-              accessibilityRole="button"
-              accessibilityLabel="View all favorite items"
+                onPress={handleOpenFavorites}
+                accessibilityRole="button"
+                accessibilityLabel="View all favorite items"
               >
-              <Text style={styles.seeAll}>See all</Text>
+                <Text style={styles.seeAll}>See all</Text>
               </Pressable>
           )}
         </View>

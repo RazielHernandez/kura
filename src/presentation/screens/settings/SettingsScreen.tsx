@@ -398,323 +398,304 @@ export default function SettingsScreen() {
   return (
     <ScreenContainer>
 
-    
-    {/* <SafeAreaView style={styles.screen} edges={["top", "bottom"]}>
+      <ScreenHeader 
+        title="Settings"
+        subtitle="Your personal collection space" 
+        icon="settings-outline"
+        iconColor="#2563EB"
+      />
 
-      <ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      > */}
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Image Storage</Text>
 
-        <ScreenHeader 
-          title="Settings"
-          subtitle="Your personal collection space" />
-      
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Image Storage</Text>
+        <Text style={styles.description}>
+          Repair missing thumbnails for your saved item images.
+        </Text>
 
-          <Text style={styles.description}>
-            Repair missing thumbnails for your saved item images.
-          </Text>
-
-          {isRepairing ? (
-            <View style={styles.loading}>
-              <ActivityIndicator />
-              <Text>Repairing thumbnails...</Text>
-            </View>
-          ) : (
-            <Pressable
-              style={styles.restoreButton}
-              onPress={handleRepairThumbnails}
-              accessibilityRole="button"
-            >
-              <Text style={styles.restoreButtonText}>
-                Repair Image Thumbnails
-              </Text>
-            </Pressable>
-          )}
-
+        {isRepairing ? (
+          <View style={styles.loading}>
+            <ActivityIndicator />
+            <Text>Repairing thumbnails...</Text>
+          </View>
+        ) : (
           <Pressable
             style={styles.restoreButton}
-            onPress={handleValidateImages}
+            onPress={handleRepairThumbnails}
             accessibilityRole="button"
           >
             <Text style={styles.restoreButtonText}>
-              Check Image Integrity
+              Repair Image Thumbnails
             </Text>
           </Pressable>
-        </View>
+        )}
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Data Recovery</Text>
+        <Pressable
+          style={styles.restoreButton}
+          onPress={handleValidateImages}
+          accessibilityRole="button"
+        >
+          <Text style={styles.restoreButtonText}>
+            Check Image Integrity
+          </Text>
+        </Pressable>
+      </View>
 
-          <Text style={styles.description}>
-            Restore deleted custom lists or permanently remove them from your device.
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Data Recovery</Text>
+
+        <Text style={styles.description}>
+          Restore deleted custom lists or permanently remove them from your device.
+        </Text>
+
+        <Pressable
+          style={styles.navigationButton}
+          onPress={() => router.push("/custom-lists/deleted")}
+          accessibilityRole="button"
+        >
+          <Text style={styles.navigationButtonText}>
+            Deleted Custom Lists
           </Text>
 
+          <Text style={styles.navigationArrow}>›</Text>
+        </Pressable>
+      </View>
+
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Backup & Restore</Text>
+
+        <Text style={styles.description}>
+          Create a backup of your collections, items, custom lists,
+          notes, tags, and images. Save it somewhere safe so you
+          can restore your data later.
+        </Text>
+
+        {isBackingUp ? (
+          <View style={styles.loading}>
+            <ActivityIndicator color="#2563EB" />
+            <Text>Creating backup...</Text>
+          </View>
+        ) : (
           <Pressable
-            style={styles.navigationButton}
-            onPress={() => router.push("/custom-lists/deleted")}
+            style={styles.backupButton}
+            onPress={handleCreateBackup}
             accessibilityRole="button"
           >
-            <Text style={styles.navigationButtonText}>
-              Deleted Custom Lists
+            <Text style={styles.backupButtonText}>
+              Create & Share Backup
+            </Text>
+          </Pressable>
+        )}
+
+        <View style={styles.separator} />
+
+        <Text style={styles.description}>
+          Restore your collections, items, custom lists, and images
+          from a previously created Kura backup.
+        </Text>
+
+        {isSelectingBackup || isRestoring ? (
+          <View style={styles.loading}>
+            <ActivityIndicator color="#2563EB" />
+            <Text>
+              {isSelectingBackup
+                ? "Reading backup..."
+                : "Restoring your data..."}
+            </Text>
+          </View>
+        ) : (
+          <Pressable
+            style={styles.restoreButton}
+            onPress={handleSelectBackup}
+            accessibilityRole="button"
+          >
+            <Text style={styles.restoreButtonText}>
+              Select Backup to Restore
+            </Text>
+          </Pressable>
+        )}
+
+        {selectedBackup && (
+          <View style={styles.backupPreview}>
+            <Text style={styles.previewTitle}>
+              Backup Selected
             </Text>
 
-            <Text style={styles.navigationArrow}>›</Text>
-          </Pressable>
-        </View>
+            <Text style={styles.previewText}>
+              Created: {new Date(
+                selectedBackup.manifest.createdAt
+              ).toLocaleString()}
+            </Text>
 
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Backup & Restore</Text>
+            <Text style={styles.previewText}>
+              App version: {selectedBackup.manifest.appVersion}
+            </Text>
 
-          <Text style={styles.description}>
-            Create a backup of your collections, items, custom lists,
-            notes, tags, and images. Save it somewhere safe so you
-            can restore your data later.
-          </Text>
+            <Text style={styles.previewText}>
+              Database version: {selectedBackup.manifest.databaseVersion}
+            </Text>
 
-          {isBackingUp ? (
-            <View style={styles.loading}>
-              <ActivityIndicator color="#2563EB" />
-              <Text>Creating backup...</Text>
-            </View>
-          ) : (
+            <Text style={styles.previewText}>
+              Collections: {selectedBackup.data.collections.length}
+            </Text>
+
+            <Text style={styles.previewText}>
+              Items: {selectedBackup.data.items.length}
+            </Text>
+
+            <Text style={styles.previewText}>
+              Images: {selectedBackup.manifest.imageCount.originals}
+            </Text>
+
             <Pressable
-              style={styles.backupButton}
-              onPress={handleCreateBackup}
+              style={styles.restoreConfirmButton}
+              onPress={handleRestoreBackup}
               accessibilityRole="button"
             >
-              <Text style={styles.backupButtonText}>
-                Create & Share Backup
+              <Text style={styles.restoreConfirmButtonText}>
+                Restore This Backup
               </Text>
             </Pressable>
-          )}
 
-          <View style={styles.separator} />
-
-          <Text style={styles.description}>
-            Restore your collections, items, custom lists, and images
-            from a previously created Kura backup.
-          </Text>
-
-          {isSelectingBackup || isRestoring ? (
-            <View style={styles.loading}>
-              <ActivityIndicator color="#2563EB" />
-              <Text>
-                {isSelectingBackup
-                  ? "Reading backup..."
-                  : "Restoring your data..."}
-              </Text>
-            </View>
-          ) : (
             <Pressable
-              style={styles.restoreButton}
-              onPress={handleSelectBackup}
+              style={styles.cancelRestoreButton}
+              onPress={() => setSelectedBackup(null)}
               accessibilityRole="button"
             >
-              <Text style={styles.restoreButtonText}>
-                Select Backup to Restore
+              <Text style={styles.cancelRestoreButtonText}>
+                Cancel
               </Text>
             </Pressable>
-          )}
+          </View>
+        )}
+        
+      </View>
 
-          {selectedBackup && (
-            <View style={styles.backupPreview}>
-              <Text style={styles.previewTitle}>
-                Backup Selected
-              </Text>
+      <View style={styles.section}>
+        <Text style={styles.sectionTitle}>Import Collection</Text>
 
-              <Text style={styles.previewText}>
-                Created: {new Date(
-                  selectedBackup.manifest.createdAt
-                ).toLocaleString()}
-              </Text>
+        <Text style={styles.description}>
+          Import a collection from a Kura export file. The collection and its
+          related data will be added without replacing your existing collections.
+        </Text>
 
-              <Text style={styles.previewText}>
-                App version: {selectedBackup.manifest.appVersion}
-              </Text>
-
-              <Text style={styles.previewText}>
-                Database version: {selectedBackup.manifest.databaseVersion}
-              </Text>
-
-              <Text style={styles.previewText}>
-                Collections: {selectedBackup.data.collections.length}
-              </Text>
-
-              <Text style={styles.previewText}>
-                Items: {selectedBackup.data.items.length}
-              </Text>
-
-              <Text style={styles.previewText}>
-                Images: {selectedBackup.manifest.imageCount.originals}
-              </Text>
-
-              <Pressable
-                style={styles.restoreConfirmButton}
-                onPress={handleRestoreBackup}
-                accessibilityRole="button"
-              >
-                <Text style={styles.restoreConfirmButtonText}>
-                  Restore This Backup
-                </Text>
-              </Pressable>
-
-              <Pressable
-                style={styles.cancelRestoreButton}
-                onPress={() => setSelectedBackup(null)}
-                accessibilityRole="button"
-              >
-                <Text style={styles.cancelRestoreButtonText}>
-                  Cancel
-                </Text>
-              </Pressable>
-            </View>
-          )}
-          
-        </View>
-
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Import Collection</Text>
-
-          <Text style={styles.description}>
-            Import a collection from a Kura export file. The collection and its
-            related data will be added without replacing your existing collections.
-          </Text>
-
-          <Pressable
-            style={[
-              styles.backupButton,
-              (isSelectingCollection ||
-                isImportingCollection ||
-                isRestoring ||
-                isBackingUp ||
-                isDeleting) &&
-                styles.disabledButton,
-            ]}
-            onPress={handleSelectCollectionImport}
-            disabled={
-              isSelectingCollection ||
+        <Pressable
+          style={[
+            styles.backupButton,
+            (isSelectingCollection ||
               isImportingCollection ||
               isRestoring ||
               isBackingUp ||
-              isDeleting
-            }
-          >
-            {isSelectingCollection ? (
-              <ActivityIndicator color="#FFFFFF" />
-            ) : (
-              <Text style={styles.backupButtonText}>
-                Select Collection Export
-              </Text>
-            )}
-          </Pressable>
-
-          {selectedCollectionArchive && (
-            <View style={styles.backupPreview}>
-              <Text style={styles.previewTitle}>
-                Collection Preview
-              </Text>
-
-              <Text style={styles.previewText}>
-                Name: {selectedCollectionArchive.manifest.collectionName}
-              </Text>
-
-              <Text style={styles.previewText}>
-                Items: {selectedCollectionArchive.data.items.length}
-              </Text>
-
-              <Text style={styles.previewText}>
-                Custom fields:{" "}
-                {selectedCollectionArchive.data.collection_fields.length}
-              </Text>
-
-              <Text style={styles.previewText}>
-                Tags: {selectedCollectionArchive.data.tags.length}
-              </Text>
-
-              <Text style={styles.previewText}>
-                Images: {selectedCollectionArchive.manifest.imageCount.originals}
-              </Text>
-
-              <Pressable
-                style={[
-                  styles.restoreConfirmButton,
-                  isImportingCollection && styles.disabledButton,
-                ]}
-                onPress={handleImportCollection}
-                disabled={isImportingCollection}
-              >
-                {isImportingCollection ? (
-                  <ActivityIndicator color="#FFFFFF" />
-                ) : (
-                  <Text style={styles.restoreConfirmButtonText}>
-                    Import Collection
-                  </Text>
-                )}
-              </Pressable>
-
-              <Pressable
-                style={styles.cancelRestoreButton}
-                onPress={() => setSelectedCollectionArchive(null)}
-                disabled={isImportingCollection}
-              >
-                <Text style={styles.cancelRestoreButtonText}>
-                  Cancel
-                </Text>
-              </Pressable>
-            </View>
-          )}
-        </View>
-
-        <View style={styles.dangerSection}>
-          <Text style={styles.dangerTitle}>Danger Zone</Text>
-
-          <Text style={styles.description}>
-            Permanently delete all application data stored on this device.
-            This includes collections, items, notes, tags, history, and images.
-          </Text>
-
-          {isDeleting ? (
-            <View style={styles.loading}>
-              <ActivityIndicator color="#DC2626" />
-              <Text style={styles.dangerText}>
-                Deleting all data...
-              </Text>
-            </View>
+              isDeleting) &&
+              styles.disabledButton,
+          ]}
+          onPress={handleSelectCollectionImport}
+          disabled={
+            isSelectingCollection ||
+            isImportingCollection ||
+            isRestoring ||
+            isBackingUp ||
+            isDeleting
+          }
+        >
+          {isSelectingCollection ? (
+            <ActivityIndicator color="#FFFFFF" />
           ) : (
+            <Text style={styles.backupButtonText}>
+              Select Collection Export
+            </Text>
+          )}
+        </Pressable>
+
+        {selectedCollectionArchive && (
+          <View style={styles.backupPreview}>
+            <Text style={styles.previewTitle}>
+              Collection Preview
+            </Text>
+
+            <Text style={styles.previewText}>
+              Name: {selectedCollectionArchive.manifest.collectionName}
+            </Text>
+
+            <Text style={styles.previewText}>
+              Items: {selectedCollectionArchive.data.items.length}
+            </Text>
+
+            <Text style={styles.previewText}>
+              Custom fields:{" "}
+              {selectedCollectionArchive.data.collection_fields.length}
+            </Text>
+
+            <Text style={styles.previewText}>
+              Tags: {selectedCollectionArchive.data.tags.length}
+            </Text>
+
+            <Text style={styles.previewText}>
+              Images: {selectedCollectionArchive.manifest.imageCount.originals}
+            </Text>
+
             <Pressable
-              style={styles.deleteButton}
-              onPress={handleDeleteAllData}
-              accessibilityRole="button"
+              style={[
+                styles.restoreConfirmButton,
+                isImportingCollection && styles.disabledButton,
+              ]}
+              onPress={handleImportCollection}
+              disabled={isImportingCollection}
             >
-              <Text style={styles.deleteButtonText}>
-                Delete All Data
+              {isImportingCollection ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <Text style={styles.restoreConfirmButtonText}>
+                  Import Collection
+                </Text>
+              )}
+            </Pressable>
+
+            <Pressable
+              style={styles.cancelRestoreButton}
+              onPress={() => setSelectedCollectionArchive(null)}
+              disabled={isImportingCollection}
+            >
+              <Text style={styles.cancelRestoreButtonText}>
+                Cancel
               </Text>
             </Pressable>
-          )}
-        </View>
+          </View>
+        )}
+      </View>
 
-      {/* </ScrollView>
-    </SafeAreaView> */}
+      <View style={styles.dangerSection}>
+        <Text style={styles.dangerTitle}>Danger Zone</Text>
+
+        <Text style={styles.description}>
+          Permanently delete all application data stored on this device.
+          This includes collections, items, notes, tags, history, and images.
+        </Text>
+
+        {isDeleting ? (
+          <View style={styles.loading}>
+            <ActivityIndicator color="#DC2626" />
+            <Text style={styles.dangerText}>
+              Deleting all data...
+            </Text>
+          </View>
+        ) : (
+          <Pressable
+            style={styles.deleteButton}
+            onPress={handleDeleteAllData}
+            accessibilityRole="button"
+          >
+            <Text style={styles.deleteButtonText}>
+              Delete All Data
+            </Text>
+          </Pressable>
+        )}
+      </View>
 
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  // screen: {
-  //   flex: 1,
-  //   backgroundColor: "#F8FAFC",
-  // },
-  // content: {
-  //   paddingHorizontal: 24,
-  //   paddingVertical: 24,
-  // },
-  // scrollView: {
-  //   flex: 1,
-  // },
   section: {
     backgroundColor: "#FFFFFF",
     marginBottom: 20,

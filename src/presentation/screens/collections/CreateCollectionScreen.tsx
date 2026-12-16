@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 import {
   ScrollView,
@@ -15,6 +14,7 @@ import { router } from "expo-router";
 import { FieldType } from "../../../database/models/CollectionField";
 import { useCollectionStore } from "../../../database/stores/collections/collectionStore";
 import { useCollectionDetailsStore } from "../../../database/stores/collections/CollectionDetailsStore";
+import { Ionicons } from "@expo/vector-icons";
 
 import { CollectionFieldList } from "../../components/collections/CollectionFieldList";
 import { CollectionFieldForm } from "../../components/collections/CollectionFieldForm";
@@ -39,11 +39,9 @@ export function CreateCollectionScreen({
   const createCollection = useCollectionStore(
     (state) => state.createCollection
   );
-
   const updateCollection = useCollectionStore(
     (state) => state.updateCollection
   );
-
   const isSaving = useCollectionStore(
     (state) => state.isSaving
   );
@@ -51,19 +49,15 @@ export function CreateCollectionScreen({
   const loadDetails = useCollectionDetailsStore(
     (state) => state.loadDetails
   );
-
   const collection = useCollectionDetailsStore(
     (state) => state.collection
   );
-
   const existingFields = useCollectionDetailsStore(
     (state) => state.fields
   );
-
   const isLoading = useCollectionDetailsStore(
     (state) => state.isLoading
   );
-
   const loadingError = useCollectionDetailsStore(
     (state) => state.error
   );
@@ -79,6 +73,31 @@ export function CreateCollectionScreen({
   const [fieldFormVisible, setFieldFormVisible] = useState(false);
   const [editingField, setEditingField] =
     useState<DraftCollectionField | null>(null);
+
+  type CollectionStep = 1 | 2 | 3;
+
+  const [currentStep, setCurrentStep] =
+    useState<CollectionStep>(1);
+
+  const handleNextStep = () => {
+    if (currentStep === 2 && !name.trim()) {
+      Alert.alert(
+        "Required",
+        "Please enter a collection name before continuing."
+      );
+      return;
+    }
+
+    setCurrentStep((step) =>
+      Math.min(step + 1, 3) as CollectionStep
+    );
+  };
+
+  const handlePreviousStep = () => {
+    setCurrentStep((step) =>
+      Math.max(step - 1, 1) as CollectionStep
+    );
+  };
 
   useEffect(() => {
     if (!collectionId) return;
@@ -252,6 +271,7 @@ export function CreateCollectionScreen({
   return (
     <>
       <View style={styles.container}>
+        {/* Header */}
         <View style={styles.header}>
           <Pressable onPress={() => router.back()}>
             <Text style={styles.cancel}>Cancel</Text>
@@ -261,94 +281,296 @@ export function CreateCollectionScreen({
             {isEditing ? "Edit Collection" : "New Collection"}
           </Text>
 
-          <Pressable
-            onPress={handleSaveCollection}
-            disabled={isSaving || isLoading}
-          >
-            <Text
-              style={[
-                styles.save,
-                (isSaving || isLoading) && styles.disabledSave,
-              ]}
-            >
-              {isSaving ? "Saving..." : "Save"}
-            </Text>
-          </Pressable>
+          <Text style={styles.stepCounter}>
+            {currentStep}/3
+          </Text>
         </View>
 
+        {/* Persistent collection preview */}
+        <View style={styles.previewCard}>
+          <View
+            style={[
+              styles.previewIcon,
+              { backgroundColor: color },
+            ]}
+          >
+            <Text style={styles.previewIconText}>{icon}</Text>
+          </View>
+
+          <View style={styles.previewInfo}>
+            <Text style={styles.previewName} numberOfLines={1}>
+              {name.trim() || "Collection name"}
+            </Text>
+
+            {/* <Text style={styles.previewDescription} numberOfLines={2}>
+              {description.trim() || "Your collection description"}
+            </Text> */}
+            <Text
+              style={[
+                styles.previewDescription,
+                !description.trim() && styles.previewDescriptionPlaceholder,
+              ]}
+              numberOfLines={2}
+            >
+              {description.trim() || "Add a description to your collection."}
+            </Text>
+
+            <Text style={styles.previewFields}>
+              {fields.length} {fields.length === 1 ? "custom field" : "custom fields"}
+            </Text>
+          </View>
+        </View>
+
+        {/* Step indicator */}
+        <View style={styles.stepIndicator}>
+          {[
+            { number: 1, title: "Appearance" },
+            { number: 2, title: "Details" },
+            { number: 3, title: "Fields" },
+          ].map((step) => {
+            const active = currentStep === step.number;
+            const completed = currentStep > step.number;
+
+            return (
+              <Pressable
+                key={step.number}
+                style={styles.stepItem}
+                onPress={() => {
+                  if (step.number < currentStep) {
+                    setCurrentStep(step.number as CollectionStep);
+                  }
+                }}
+                disabled={step.number >= currentStep}
+              >
+                <View
+                  style={[
+                    styles.stepLine,
+                    (active || completed) && styles.activeStepLine,
+                  ]}
+                />
+
+                <Text
+                  style={[
+                    styles.stepLabel,
+                    active && styles.activeStepLabel,
+                    completed && styles.completedStepLabel,
+                  ]}
+                >
+                  {step.title}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+
+        {/* Step content */}
         <ScrollView
+          style={styles.stepContent}
           contentContainerStyle={styles.content}
           keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
         >
-          <Text style={styles.sectionTitle}>General</Text>
+          {currentStep === 1 && (
+            <View>
+              <Text style={styles.sectionTitle}>
+                Choose your appearance
+              </Text>
 
-          <Text style={styles.label}>Collection name *</Text>
-          <TextInput
-            style={styles.input}
-            placeholder="e.g. Video Games"
-            value={name}
-            onChangeText={setName}
-            maxLength={80}
-          />
+              <Text style={styles.sectionDescription}>
+                Select an icon and color to make your collection
+                easy to recognize.
+              </Text>
 
-          <Text style={styles.label}>Description</Text>
-          <TextInput
-            style={[styles.input, styles.multiline]}
-            placeholder="What do you want to collect?"
-            value={description}
-            onChangeText={setDescription}
-            multiline
-          />
+              <Text style={styles.label}>Icon</Text>
 
-          <Text style={styles.label}>Icon</Text>
-          <View style={styles.optionsRow}>
-            {ICONS.map((item) => (
-              <Pressable
-                key={item}
-                style={[
-                  styles.iconOption,
-                  icon === item && styles.selectedOption,
-                ]}
-                onPress={() => setIcon(item)}
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.iconSelector}
+                nestedScrollEnabled
               >
-                <Text style={styles.iconText}>{item}</Text>
-              </Pressable>
-            ))}
-          </View>
+                {ICONS.map((item) => (
+                  <Pressable
+                    key={item}
+                    style={[
+                      styles.iconOption,
+                      icon === item && styles.selectedIconOption,
+                    ]}
+                    onPress={() => setIcon(item)}
+                  >
+                    <Text style={styles.iconText}>{item}</Text>
+                  </Pressable>
+                ))}
+              </ScrollView>
 
-          <Text style={styles.label}>Color</Text>
-          <View style={styles.optionsRow}>
-            {COLORS.map((item) => (
-              <Pressable
-                key={item}
-                style={[
-                  styles.colorOption,
-                  { backgroundColor: item },
-                  color === item && styles.selectedColor,
-                ]}
-                onPress={() => setColor(item)}
+              <Text style={styles.label}>Color</Text>
+              
+              <ScrollView
+                horizontal
+                showsHorizontalScrollIndicator={false}
+                contentContainerStyle={styles.colorSelector}
+                nestedScrollEnabled
+              >
+                {COLORS.map((item) => (
+                  <Pressable
+                    key={item}
+                    style={[
+                      styles.colorOption,
+                      { backgroundColor: item },
+                      color === item && styles.selectedColor,
+                    ]}
+                    onPress={() => setColor(item)}
+                  >
+                    {color === item && (
+                      <Text style={styles.colorCheck}>✓</Text>
+                    )}
+                  </Pressable>
+                ))}
+              </ScrollView>
+            </View>
+          )}
+
+          {currentStep === 2 && (
+            <View>
+              <Text style={styles.sectionTitle}>
+                Collection details
+              </Text>
+
+              <Text style={styles.sectionDescription}>
+                Give your collection a name and a short description.
+              </Text>
+
+              <Text style={styles.label}>Collection name *</Text>
+
+              <TextInput
+                style={styles.input}
+                placeholder="e.g. Video Games"
+                value={name}
+                onChangeText={setName}
+                maxLength={80}
+                autoFocus
               />
-            ))}
-          </View>
 
-          <View style={styles.fieldsHeader}>
-            <Text style={styles.sectionTitle}>Custom Fields</Text>
+              <Text style={styles.label}>Description</Text>
 
-            <Pressable onPress={handleAddField}>
-              <Text style={styles.addField}>+ Add field</Text>
-            </Pressable>
-          </View>
+              <TextInput
+                style={[styles.input, styles.multiline]}
+                placeholder="What do you want to collect?"
+                value={description}
+                onChangeText={setDescription}
+                multiline
+              />
+            </View>
+          )}
 
-          <Text style={styles.fieldHint}>
-            Define the information you want to save for each item.
-          </Text>
+          {currentStep === 3 && (
+            <View>
+              <View style={styles.fieldsHeader}>
+                <View style={styles.fieldsTitleContainer}>
+                  <Text style={styles.sectionTitle}>
+                    Custom fields
+                  </Text>
 
-          <CollectionFieldList
-            fields={fields}
-            onEdit={handleEditField}
-            onDelete={handleDeleteField}
-          />
+                  <Text style={styles.sectionDescription}>
+                    Define the information you want to save for
+                    each item in this collection.
+                  </Text>
+                </View>
+
+                <Pressable
+                  style={styles.addFieldButton}
+                  onPress={handleAddField}
+                >
+                  <Text style={styles.addField}>+ Add</Text>
+                </Pressable>
+              </View>
+
+              <CollectionFieldList
+                fields={fields}
+                onEdit={handleEditField}
+                onDelete={handleDeleteField}
+              />
+
+              {fields.length === 0 && (
+                <View style={styles.noFields}>
+                  <Ionicons
+                    name="options-outline"
+                    size={34}
+                    color="#94A3B8"
+                  />
+
+                  <Text style={styles.noFieldsTitle}>
+                    No custom fields yet
+                  </Text>
+
+                  <Text style={styles.noFieldsDescription}>
+                    You can create your collection without custom
+                    fields and add them later.
+                  </Text>
+
+                  <Pressable
+                    style={styles.createFieldButton}
+                    onPress={handleAddField}
+                  >
+                    <Text style={styles.createFieldButtonText}>
+                      Add your first field
+                    </Text>
+                  </Pressable>
+                </View>
+              )}
+            </View>
+          )}
         </ScrollView>
+
+        {/* Bottom navigation */}
+        <View style={styles.footer}>
+          {currentStep > 1 ? (
+            <Pressable
+              style={styles.backButton}
+              onPress={handlePreviousStep}
+              disabled={isSaving}
+            >
+              <Ionicons name="arrow-back" size={18} color="#2563EB" />
+              <Text style={styles.backButtonText}>Back</Text>
+            </Pressable>
+          ) : (
+            <View style={styles.footerSpacer} />
+          )}
+
+          {currentStep < 3 ? (
+            <Pressable
+              style={styles.nextButton}
+              onPress={handleNextStep}
+            >
+              <Text style={styles.nextButtonText}>Continue</Text>
+              <Ionicons
+                name="arrow-forward"
+                size={18}
+                color="#FFFFFF"
+              />
+            </Pressable>
+          ) : (
+            <Pressable
+              style={[
+                styles.nextButton,
+                (isSaving || isLoading) && styles.disabledButton,
+              ]}
+              onPress={handleSaveCollection}
+              disabled={isSaving || isLoading}
+            >
+              {isSaving ? (
+                <ActivityIndicator color="#FFFFFF" />
+              ) : (
+                <>
+                  <Text style={styles.nextButtonText}>
+                    {isEditing ? "Save changes" : "Create collection"}
+                  </Text>
+                  <Ionicons name="checkmark" size={18} color="#FFFFFF" />
+                </>
+              )}
+            </Pressable>
+          )}
+        </View>
       </View>
 
       <CollectionFieldForm
@@ -364,12 +586,302 @@ export function CreateCollectionScreen({
   );
 }
 
+
 const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: "#F8FAFC",
     paddingTop: 55,
   },
+  header: {
+    height: 55,
+    paddingHorizontal: 20,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    borderBottomWidth: 1,
+    borderBottomColor: "#E2E8F0",
+  },
+  headerTitle: {
+    fontSize: 17,
+    fontWeight: "600",
+    color: "#0F172A",
+  },
+  cancel: {
+    color: "#64748B",
+  },
+  stepCounter: {
+    color: "#64748B",
+    fontSize: 13,
+    fontWeight: "600",
+  },
+
+  // Preview
+  previewCard: {
+    flexDirection: "row",
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    padding: 14,
+    marginHorizontal: 24,
+    marginTop: 18,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    gap: 14,
+  },
+  previewIcon: {
+    width: 52,
+    height: 52,
+    borderRadius: 15,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  previewIconText: {
+    fontSize: 27,
+  },
+  previewInfo: {
+    flex: 1,
+    gap: 4,
+  },
+  previewName: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#0F172A",
+  },
+
+  // Step indicator
+  stepIndicator: {
+    flexDirection: "row",
+    paddingHorizontal: 24,
+    marginTop: 24,
+    marginBottom: 12,
+    gap: 12,
+  },
+  stepItem: {
+    flex: 1,
+    gap: 8,
+  },
+  stepLine: {
+    height: 4,
+    borderRadius: 4,
+    backgroundColor: "#E2E8F0",
+  },
+  activeStepLine: {
+    backgroundColor: "#2563EB",
+  },
+  stepLabel: {
+    fontSize: 11,
+    color: "#94A3B8",
+    fontWeight: "500",
+  },
+  activeStepLabel: {
+    color: "#2563EB",
+    fontWeight: "700",
+  },
+  completedStepLabel: {
+    color: "#475569",
+    fontWeight: "600",
+  },
+
+  // Step content
+  stepContent: {
+    flex: 1,
+  },
+  content: {
+    padding: 24,
+    paddingBottom: 32,
+  },
+  sectionTitle: {
+    fontSize: 20,
+    fontWeight: "700",
+    color: "#0F172A",
+  },
+  sectionDescription: {
+    fontSize: 13,
+    lineHeight: 20,
+    color: "#64748B",
+    marginTop: 7,
+    marginBottom: 16,
+  },
+  label: {
+    fontSize: 14,
+    fontWeight: "600",
+    marginTop: 22,
+    marginBottom: 10,
+    color: "#334155",
+  },
+
+  // Icon selector
+  iconSelector: {
+    gap: 10,
+    paddingVertical: 4,
+  },
+  iconOption: {
+    width: 48,
+    height: 48,
+    borderRadius: 13,
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+  },
+  selectedIconOption: {
+    borderColor: "#2563EB",
+    borderWidth: 2,
+    backgroundColor: "#EFF6FF",
+  },
+  iconText: {
+    fontSize: 24,
+  },
+
+  // Color selector
+  colorSelector: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+    paddingVertical: 6,
+    paddingHorizontal: 2,
+  },
+  colorOption: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  selectedColor: {
+    borderWidth: 3,
+    borderColor: "#0F172A",
+  },
+  colorCheck: {
+    color: "#FFFFFF",
+    fontSize: 17,
+    fontWeight: "800",
+  },
+
+  // Inputs
+  input: {
+    backgroundColor: "#FFFFFF",
+    borderWidth: 1,
+    borderColor: "#CBD5E1",
+    borderRadius: 12,
+    padding: 14,
+    fontSize: 15,
+  },
+  multiline: {
+    minHeight: 100,
+    textAlignVertical: "top",
+  },
+
+  // Custom fields
+  fieldsHeader: {
+    flexDirection: "row",
+    alignItems: "flex-start",
+    justifyContent: "space-between",
+    gap: 12,
+  },
+  fieldsTitleContainer: {
+    flex: 1,
+  },
+  addFieldButton: {
+    backgroundColor: "#EFF6FF",
+    paddingHorizontal: 13,
+    paddingVertical: 9,
+    borderRadius: 10,
+  },
+  addField: {
+    color: "#2563EB",
+    fontWeight: "600",
+  },
+  noFields: {
+    alignItems: "center",
+    backgroundColor: "#FFFFFF",
+    borderRadius: 16,
+    padding: 28,
+    marginTop: 12,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+  },
+  noFieldsTitle: {
+    fontSize: 16,
+    fontWeight: "700",
+    color: "#0F172A",
+    marginTop: 12,
+  },
+  noFieldsDescription: {
+    fontSize: 13,
+    color: "#64748B",
+    textAlign: "center",
+    lineHeight: 20,
+    marginTop: 7,
+  },
+  createFieldButton: {
+    marginTop: 18,
+    padding: 12,
+  },
+  createFieldButtonText: {
+    color: "#2563EB",
+    fontWeight: "600",
+  },
+
+  // Footer
+  footer: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 24,
+    paddingVertical: 14,
+    paddingBottom: 24,
+    backgroundColor: "#FFFFFF",
+    borderTopWidth: 1,
+    borderTopColor: "#E2E8F0",
+    gap: 12,
+  },
+
+  footerSpacer: {
+    flex: 1,
+  },
+
+  backButton: {
+    flex: 1,
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#CBD5E1",
+  },
+
+  backButtonText: {
+    color: "#475569",
+    fontWeight: "600",
+    fontSize: 14,
+  },
+
+  nextButton: {
+    flex: 3,
+    minHeight: 48,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 9,
+    backgroundColor: "#2563EB",
+    borderRadius: 12,
+  },
+
+  nextButtonText: {
+    color: "#FFFFFF",
+    fontSize: 14,
+    fontWeight: "600",
+  },
+
+  disabledButton: {
+    opacity: 0.5,
+  },
+
+  // Loading and error
   loadingContainer: {
     flex: 1,
     backgroundColor: "#F8FAFC",
@@ -396,103 +908,21 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontWeight: "600",
   },
-  header: {
-    height: 55,
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
-  },
-  headerTitle: {
-    fontSize: 17,
-    fontWeight: "600",
-  },
-  cancel: {
+
+  previewDescription: {
+    fontSize: 13,
     color: "#64748B",
-  },
-  save: {
-    color: "#2563EB",
-    fontWeight: "600",
-  },
-  disabledSave: {
-    opacity: 0.5,
-  },
-  content: {
-    padding: 24,
-    paddingBottom: 48,
-  },
-  sectionTitle: {
-    fontSize: 20,
-    fontWeight: "700",
-    color: "#0F172A",
-  },
-  label: {
-    fontSize: 14,
-    fontWeight: "600",
-    marginTop: 20,
-    marginBottom: 8,
-    color: "#334155",
-  },
-  input: {
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#CBD5E1",
-    borderRadius: 12,
-    padding: 14,
-    fontSize: 15,
-  },
-  multiline: {
-    minHeight: 90,
-    textAlignVertical: "top",
-  },
-  optionsRow: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 10,
     marginTop: 4,
   },
-  iconOption: {
-    width: 44,
-    height: 44,
-    borderRadius: 12,
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#FFFFFF",
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
+
+  previewDescriptionPlaceholder: {
+    fontStyle: "italic",
+    color: "#94A3B8",
   },
-  selectedOption: {
-    borderColor: "#2563EB",
-    borderWidth: 2,
-  },
-  iconText: {
-    fontSize: 22,
-  },
-  colorOption: {
-    width: 32,
-    height: 32,
-    borderRadius: 16,
-  },
-  selectedColor: {
-    borderWidth: 3,
-    borderColor: "#0F172A",
-  },
-  fieldsHeader: {
-    marginTop: 36,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  addField: {
-    color: "#2563EB",
-    fontWeight: "600",
-  },
-  fieldHint: {
+  previewFields: {
+    fontSize: 12,
     color: "#64748B",
-    fontSize: 13,
     marginTop: 8,
-    marginBottom: 16,
+    fontWeight: "500",
   },
 });
