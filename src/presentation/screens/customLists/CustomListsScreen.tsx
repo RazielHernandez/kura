@@ -15,6 +15,7 @@ import { CustomList } from "../../../database/models/CustomList";
 
 import ScreenContainer from "../../components/common/ScreenContainer";
 import ScreenHeader from "../../components/common/ScreenHeader";
+import { FloatingActionBar } from "../../components/common/FloatingActionBar";
 
 export function CustomListsScreen() {
   const {
@@ -112,12 +113,25 @@ export function CustomListsScreen() {
             subtitle="Organize your items into custom lists"
             icon="list-outline"
             iconColor="#2563EB"
-            onAddPress={() => router.push("/custom-lists/new")}
           />
         }
         ListEmptyComponent={renderEmptyState}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+      />
+
+      <FloatingActionBar
+        position="bottom-right"
+        orientation="vertical"
+        actions={[
+          {
+            icon: "add-outline",
+            accessibilityLabel: "Create new list",
+            onPress: () => router.push("/custom-lists/new"),
+            color: "#EFF6FF",
+            backgroundColor: "#2563EB",
+          },
+        ]}
       />
     </ScreenContainer>
   );

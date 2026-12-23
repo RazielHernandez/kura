@@ -14,6 +14,10 @@ import { useCollectionDetailsStore } from "../../../database/stores/collections/
 import { useCollectionStore } from "../../../database/stores/collections/collectionStore";
 import { collectionExportFileService } from "../../../database/backup/CollectionExportFileService";
 
+import { ErrorState } from "../../components/common/ErrorState";
+import { DetailScreenHeader } from "../../components/common/DetailScreenHeader";
+import { FloatingActionBar } from "../../components/common/FloatingActionBar";
+
 interface CollectionDetailsScreenProps {
   collectionId: string;
 }
@@ -129,26 +133,15 @@ export function CollectionDetailsScreen({
 
   if (error || !collection) {
     return (
-      <View style={styles.center}>
-        <Text style={styles.errorTitle}>
-          Unable to load collection
-        </Text>
-
-        <Text style={styles.statusText}>
-          {error ?? "Collection not found."}
-        </Text>
-
-        <Pressable
-          style={styles.primaryButton}
-          onPress={() => loadDetails(collectionId)}
-        >
-          <Text style={styles.primaryButtonText}>Retry</Text>
-        </Pressable>
-
-        <Pressable onPress={() => router.back()}>
-          <Text style={styles.backText}>Go back</Text>
-        </Pressable>
-      </View>
+      <ErrorState
+        title="Unable to load collection"
+        message={error ?? "Collection not found."}
+        icon="folder-open-outline"
+        primaryActionLabel="Retry"
+        onPrimaryAction={() => loadDetails(collectionId)}
+        secondaryActionLabel="Go back"
+        onSecondaryAction={() => router.back()}
+      />
     );
   }
 
@@ -156,36 +149,12 @@ export function CollectionDetailsScreen({
 
   return (
     <View style={styles.container}>
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()}>
-          <Text style={styles.backButton}>‹ Back</Text>
-        </Pressable>
-
-        <View style={styles.headerActions}>
-          <Pressable
-            onPress={handleDeleteCollection}
-          >
-            <Text style={styles.deleteAction}>Delete</Text>
-          </Pressable>
-
-          <Pressable
-            onPress={() => {
-              router.push(`/collections/${collectionId}/edit`);
-            }}
-          >
-            <Text style={styles.headerAction}>Edit</Text>
-          </Pressable>
-
-          <Pressable
-            onPress={handleExportCollection}
-            disabled={isExporting}
-          >
-            <Text style={styles.headerAction}>
-              {isExporting ? "Exporting..." : "Export"}
-            </Text>
-          </Pressable>
-        </View>
-      </View>
+      <DetailScreenHeader
+        onBack={() => router.back()}
+        title={collection.name}
+        subtitle="Collection Details"
+        backgroundColor="#F8FAFC"
+      />
 
       <ScrollView
         contentContainerStyle={styles.content}
@@ -360,6 +329,33 @@ export function CollectionDetailsScreen({
           )}
         </View>
       </ScrollView>
+
+      <FloatingActionBar
+        position="bottom-right"
+        orientation="vertical"
+        actions={[
+          {
+            icon: "create-outline",
+            accessibilityLabel: "Edit collection",
+            onPress: () =>
+              router.push(`/collections/${collectionId}/edit`),
+          },
+          {
+            icon: "share-outline",
+            accessibilityLabel: "Export collection",
+            onPress: handleExportCollection,
+            loading: isExporting,
+            disabled: isExporting,
+          },
+          {
+            icon: "trash-outline",
+            accessibilityLabel: "Delete collection",
+            color: "#DC2626",
+            backgroundColor: "#FEF2F2",
+            onPress: handleDeleteCollection,
+          },
+        ]}
+      />
     </View>
   );
 }

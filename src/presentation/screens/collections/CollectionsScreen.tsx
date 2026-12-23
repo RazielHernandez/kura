@@ -14,6 +14,7 @@ import { useCollectionStore } from "../../../database/stores/collections/collect
 import { CollectionCard } from "../../components/collections/CollectionCard";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import ScreenContainer from "../../components/common/ScreenContainer";
+import { FloatingActionBar } from "../../components/common/FloatingActionBar";
 
 export function CollectionsScreen() {
   const collections = useCollectionStore(
@@ -104,17 +105,32 @@ export function CollectionsScreen() {
             title="Collections"
             subtitle="Organize the things you love into collections"
             icon="albums-outline"
-            onDeletedPress={() =>
-              router.push("/collections/deleted")
-            }
-            onAddPress={() =>
-              router.push("/collections/new")
-            }
           />
         }
         ListEmptyComponent={renderEmptyState}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
+      />
+
+      <FloatingActionBar
+        position="bottom-right"
+        orientation="vertical"
+        actions={[
+          {
+            icon: "trash-bin",
+            accessibilityLabel: "Deleted collections",
+            onPress: () => router.push("/collections/deleted"),
+            color: "#808080",
+            backgroundColor: "#d6d4d4",
+          },
+          {
+            icon: "add-outline",
+            accessibilityLabel: "Create new collection",
+            onPress: () => router.push("/collections/new"),
+            color: "#EFF6FF",
+            backgroundColor: "#2563EB",
+          },
+        ]}
       />
     </ScreenContainer>
   );
