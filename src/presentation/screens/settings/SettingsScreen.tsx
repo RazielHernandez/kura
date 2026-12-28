@@ -1,7 +1,6 @@
 import { useState } from "react";
 import {
   Alert,
-  ActivityIndicator,
   Pressable,
   StyleSheet,
   Text,
@@ -23,6 +22,8 @@ import { ImportedCollectionArchive } from "../../../database/backup/CollectionIm
 import { CollectionImportError } from "../../../database/backup/CollectionImportError";
 import ScreenHeader from "../../../presentation/components/common/ScreenHeader";
 import ScreenContainer from "../../components/common/ScreenContainer";
+import SettingsCard from "../../../presentation/components/settings/SettingsCard";
+import SettingsCardButton from "../../../presentation/components/settings/SettingsCardButton";
 
 export default function SettingsScreen() {
   const [isRepairing, setIsRepairing] = useState(false);
@@ -404,86 +405,68 @@ export default function SettingsScreen() {
         icon="settings-outline"
       />
 
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Image Storage</Text>
-
+      {/* Image Storage Section */}
+      <SettingsCard
+        title="Image Storage"
+        icon="images-outline"
+        accentColor="#0D9488"
+      >
         <Text style={styles.description}>
           Repair missing thumbnails for your saved item images.
         </Text>
 
-        {isRepairing ? (
-          <View style={styles.loading}>
-            <ActivityIndicator />
-            <Text>Repairing thumbnails...</Text>
-          </View>
-        ) : (
-          <Pressable
-            style={styles.restoreButton}
-            onPress={handleRepairThumbnails}
-            accessibilityRole="button"
-          >
-            <Text style={styles.restoreButtonText}>
-              Repair Image Thumbnails
-            </Text>
-          </Pressable>
-        )}
+        <SettingsCardButton
+          title="Repair Image Thumbnails"
+          color="#0D9488"
+          onPress={handleRepairThumbnails}
+          loading={isRepairing}
+        />
 
-        <Pressable
-          style={styles.restoreButton}
+        <SettingsCardButton
+          title="Check Image Integrity"
+          color="#0D9488"
+          variant="secondary"
           onPress={handleValidateImages}
-          accessibilityRole="button"
-        >
-          <Text style={styles.restoreButtonText}>
-            Check Image Integrity
-          </Text>
-        </Pressable>
-      </View>
+        />
+      </SettingsCard>
 
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Data Recovery</Text>
-
+      {/* Data Recovery Section */}
+      <SettingsCard
+        title="Data Recovery"
+        icon="trash-bin-outline"
+        accentColor="#0D9488"
+      >
         <Text style={styles.description}>
           Restore deleted custom lists or permanently remove them from your device.
         </Text>
 
-        <Pressable
-          style={styles.navigationButton}
+        <SettingsCardButton
+          title="Deleted Custom Lists"
+          color="#0D9488"
+          variant="secondary"
           onPress={() => router.push("/custom-lists/deleted")}
-          accessibilityRole="button"
-        >
-          <Text style={styles.navigationButtonText}>
-            Deleted Custom Lists
-          </Text>
+        />
+      </SettingsCard>
 
-          <Text style={styles.navigationArrow}>›</Text>
-        </Pressable>
-      </View>
-
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Backup & Restore</Text>
-
+      {/* Backup & Restore Section */}
+      <SettingsCard
+        title="Backup & Restore"
+        icon="cloud-download-outline"
+        accentColor="#0D9488"
+      >
         <Text style={styles.description}>
           Create a backup of your collections, items, custom lists,
           notes, tags, and images. Save it somewhere safe so you
           can restore your data later.
         </Text>
 
-        {isBackingUp ? (
-          <View style={styles.loading}>
-            <ActivityIndicator color="#2563EB" />
-            <Text>Creating backup...</Text>
-          </View>
-        ) : (
-          <Pressable
-            style={styles.backupButton}
-            onPress={handleCreateBackup}
-            accessibilityRole="button"
-          >
-            <Text style={styles.backupButtonText}>
-              Create & Share Backup
-            </Text>
-          </Pressable>
-        )}
+        <SettingsCardButton
+          title="Create & Share Backup"
+          color="#0D9488"
+          onPress={handleCreateBackup}
+          loading={isBackingUp}
+          disabled={isRestoring || isDeleting}
+        />
 
         <View style={styles.separator} />
 
@@ -492,26 +475,14 @@ export default function SettingsScreen() {
           from a previously created Kura backup.
         </Text>
 
-        {isSelectingBackup || isRestoring ? (
-          <View style={styles.loading}>
-            <ActivityIndicator color="#2563EB" />
-            <Text>
-              {isSelectingBackup
-                ? "Reading backup..."
-                : "Restoring your data..."}
-            </Text>
-          </View>
-        ) : (
-          <Pressable
-            style={styles.restoreButton}
-            onPress={handleSelectBackup}
-            accessibilityRole="button"
-          >
-            <Text style={styles.restoreButtonText}>
-              Select Backup to Restore
-            </Text>
-          </Pressable>
-        )}
+        <SettingsCardButton
+          title="Select Backup to Restore"
+          color="#0D9488"
+          variant="secondary"
+          onPress={handleSelectBackup}
+          loading={isSelectingBackup || isRestoring}
+          disabled={isBackingUp || isDeleting}
+        />
 
         {selectedBackup && (
           <View style={styles.backupPreview}>
@@ -545,20 +516,17 @@ export default function SettingsScreen() {
               Images: {selectedBackup.manifest.imageCount.originals}
             </Text>
 
-            <Pressable
-              style={styles.restoreConfirmButton}
+            <SettingsCardButton
+              title="Restore This Backup"
+              color="#0D9488"
               onPress={handleRestoreBackup}
-              accessibilityRole="button"
-            >
-              <Text style={styles.restoreConfirmButtonText}>
-                Restore This Backup
-              </Text>
-            </Pressable>
+              loading={isRestoring}
+            />
 
             <Pressable
               style={styles.cancelRestoreButton}
               onPress={() => setSelectedBackup(null)}
-              accessibilityRole="button"
+              disabled={isRestoring}
             >
               <Text style={styles.cancelRestoreButtonText}>
                 Cancel
@@ -566,44 +534,32 @@ export default function SettingsScreen() {
             </Pressable>
           </View>
         )}
-        
-      </View>
+      </SettingsCard>
 
-      <View style={styles.section}>
-        <Text style={styles.sectionTitle}>Import Collection</Text>
-
+      {/* Import Collection Section */}
+      <SettingsCard
+        title="Import Collection"
+        icon="albums-outline"
+        accentColor="#0D9488"
+      >
         <Text style={styles.description}>
-          Import a collection from a Kura export file. The collection and its
-          related data will be added without replacing your existing collections.
+          Import a collection from a Kura export file. The collection
+          and its related data will be added without replacing your
+          existing collections.
         </Text>
 
-        <Pressable
-          style={[
-            styles.backupButton,
-            (isSelectingCollection ||
-              isImportingCollection ||
-              isRestoring ||
-              isBackingUp ||
-              isDeleting) &&
-              styles.disabledButton,
-          ]}
+        <SettingsCardButton
+          title="Select Collection Export"
+          color="#0D9488"
           onPress={handleSelectCollectionImport}
+          loading={isSelectingCollection}
           disabled={
-            isSelectingCollection ||
             isImportingCollection ||
             isRestoring ||
             isBackingUp ||
             isDeleting
           }
-        >
-          {isSelectingCollection ? (
-            <ActivityIndicator color="#FFFFFF" />
-          ) : (
-            <Text style={styles.backupButtonText}>
-              Select Collection Export
-            </Text>
-          )}
-        </Pressable>
+        />
 
         {selectedCollectionArchive && (
           <View style={styles.backupPreview}>
@@ -632,22 +588,12 @@ export default function SettingsScreen() {
               Images: {selectedCollectionArchive.manifest.imageCount.originals}
             </Text>
 
-            <Pressable
-              style={[
-                styles.restoreConfirmButton,
-                isImportingCollection && styles.disabledButton,
-              ]}
+            <SettingsCardButton
+              title="Import Collection"
+              color="#0D9488"
               onPress={handleImportCollection}
-              disabled={isImportingCollection}
-            >
-              {isImportingCollection ? (
-                <ActivityIndicator color="#FFFFFF" />
-              ) : (
-                <Text style={styles.restoreConfirmButtonText}>
-                  Import Collection
-                </Text>
-              )}
-            </Pressable>
+              loading={isImportingCollection}
+            />
 
             <Pressable
               style={styles.cancelRestoreButton}
@@ -660,138 +606,37 @@ export default function SettingsScreen() {
             </Pressable>
           </View>
         )}
-      </View>
+      </SettingsCard>
 
-      <View style={styles.dangerSection}>
-        <Text style={styles.dangerTitle}>Danger Zone</Text>
-
+      
+      {/* Danger Zone Section */}
+      <SettingsCard
+        title="Danger Zone"
+        icon="warning-outline"
+        accentColor="#DC2626"
+      >
         <Text style={styles.description}>
           Permanently delete all application data stored on this device.
           This includes collections, items, notes, tags, history, and images.
         </Text>
 
-        {isDeleting ? (
-          <View style={styles.loading}>
-            <ActivityIndicator color="#DC2626" />
-            <Text style={styles.dangerText}>
-              Deleting all data...
-            </Text>
-          </View>
-        ) : (
-          <Pressable
-            style={styles.deleteButton}
-            onPress={handleDeleteAllData}
-            accessibilityRole="button"
-          >
-            <Text style={styles.deleteButtonText}>
-              Delete All Data
-            </Text>
-          </Pressable>
-        )}
-      </View>
+        <SettingsCardButton
+          title="Delete All Data"
+          color="#DC2626"
+          onPress={handleDeleteAllData}
+          loading={isDeleting}
+        />
+      </SettingsCard>
 
     </ScreenContainer>
   );
 }
 
 const styles = StyleSheet.create({
-  section: {
-    backgroundColor: "#FFFFFF",
-    marginBottom: 20,
-    padding: 16,
-    borderRadius: 12,
-    gap: 12,
-  },
-  sectionTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-  },
   description: {
     fontSize: 14,
     color: "#6B7280",
     lineHeight: 20,
-  },
-  loading: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 10,
-  },
-  dangerSection: {
-    backgroundColor: "#FFFFFF",
-    padding: 16,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: "#FECACA",
-    gap: 12,
-  },
-  dangerTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#B91C1C",
-  },
-  dangerText: {
-    color: "#B91C1C",
-  },
-  deleteButton: {
-    backgroundColor: "#DC2626",
-    paddingVertical: 13,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    alignItems: "center",
-  },
-  deleteButtonText: {
-    color: "#FFFFFF",
-    fontSize: 15,
-    fontWeight: "600",
-  },
-
-  navigationButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingVertical: 12,
-    paddingHorizontal: 14,
-    backgroundColor: "#F1F5F9",
-    borderRadius: 8,
-  },
-
-  navigationButtonText: {
-    color: "#2563EB",
-    fontSize: 15,
-    fontWeight: "600",
-  },
-
-  navigationArrow: {
-    color: "#64748B",
-    fontSize: 24,
-  },
-
-  backupButton: {
-    backgroundColor: "#2563EB",
-    paddingVertical: 13,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    alignItems: "center",
-  },
-
-  backupButtonText: {
-    color: "#FFFFFF",
-    fontSize: 15,
-    fontWeight: "600",
-  },
-
-  restoreButton: {
-    backgroundColor: "#E0E7FF",
-    paddingVertical: 13,
-    paddingHorizontal: 16,
-    borderRadius: 8,
-    alignItems: "center",
-  },
-
-  restoreButtonText: {
-    color: "#2563EB",
-    fontSize: 15,
-    fontWeight: "600",
   },
 
   backupPreview: {
@@ -812,20 +657,6 @@ const styles = StyleSheet.create({
     color: "#475569",
   },
 
-  restoreConfirmButton: {
-    backgroundColor: "#2563EB",
-    paddingVertical: 13,
-    borderRadius: 8,
-    alignItems: "center",
-    marginTop: 8,
-  },
-
-  restoreConfirmButtonText: {
-    color: "#FFFFFF",
-    fontSize: 15,
-    fontWeight: "600",
-  },
-
   cancelRestoreButton: {
     paddingVertical: 10,
     alignItems: "center",
@@ -841,9 +672,5 @@ const styles = StyleSheet.create({
     height: 1,
     backgroundColor: "#E5E7EB",
     marginVertical: 4,
-  },
-
-  disabledButton: {
-    opacity: 0.5,
   },
 });
