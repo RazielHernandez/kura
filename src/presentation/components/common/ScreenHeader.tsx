@@ -27,7 +27,7 @@ export default function ScreenHeader({
   showBackButton = false,
   onBackPress,
   icon,
-  iconColor = "#2563EB",
+  iconColor = "#138f74",
   onDeletedPress,
   onAddPress,
 }: ScreenHeaderProps) {
@@ -63,7 +63,7 @@ export default function ScreenHeader({
           <View style={styles.iconContainer}>
             <Ionicons
               name={icon}
-              size={26}
+              size={28}
               color={iconColor}
             />
           </View>
@@ -117,6 +117,11 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
+    backgroundColor: "rgba(37, 99, 235, 0.06)",
+    borderRadius: 22,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: "rgba(37, 99, 235, 0.10)",
     marginBottom: 24,
   },
   headerContent: {
@@ -134,10 +139,10 @@ const styles = StyleSheet.create({
     justifyContent: "center",
   },
   iconContainer: {
-    width: 46,
-    height: 46,
-    borderRadius: 14,
-    backgroundColor: "#EFF6FF",
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    backgroundColor: "rgba(37, 99, 235, 0.10)",
     alignItems: "center",
     justifyContent: "center",
   },

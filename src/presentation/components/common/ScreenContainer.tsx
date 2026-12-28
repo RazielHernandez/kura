@@ -25,7 +25,7 @@ export default function ScreenContainer({
   scrollable = true,
   contentContainerStyle,
   scrollViewProps,
-  edges = ["top", "bottom"],
+  edges = ["top"],
 }: ScreenContainerProps) {
   return (
     <SafeAreaView style={styles.screen} edges={edges}>
@@ -54,13 +54,13 @@ export default function ScreenContainer({
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: "#F8FAFC",
+    backgroundColor: "#c8eadf",
   },
   scrollView: {
     flex: 1,
   },
   content: {
     paddingHorizontal: 24,
-    paddingVertical: 24,
+    paddingTop: 24,
   },
 });

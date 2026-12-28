@@ -92,7 +92,6 @@ export function DashboardScreen() {
         title="Dashboard"
         subtitle="Your personal collection space"
         icon="home-outline"
-        iconColor="#2563EB"
       />
 
       {error && (

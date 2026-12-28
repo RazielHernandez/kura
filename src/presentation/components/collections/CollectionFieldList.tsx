@@ -1,4 +1,3 @@
-
 import {
   Pressable,
   StyleSheet,
@@ -10,8 +9,8 @@ import { DraftCollectionField } from "../../screens/collections/CreateCollection
 
 interface CollectionFieldListProps {
   fields: DraftCollectionField[];
-  onEdit: (field: DraftCollectionField) => void;
-  onDelete: (id: string) => void;
+  onEdit?: (field: DraftCollectionField) => void;
+  onDelete?: (id: string) => void;
 }
 
 export function CollectionFieldList({
@@ -46,19 +45,29 @@ export function CollectionFieldList({
             </Text>
           </View>
 
-          <Pressable
-            style={styles.action}
-            onPress={() => onEdit(field)}
-          >
-            <Text style={styles.edit}>Edit</Text>
-          </Pressable>
+          {(onEdit || onDelete) && (
+            <View style={styles.actions}>
+              {onEdit && (
+                <Pressable
+                  style={styles.action}
+                  onPress={() => onEdit(field)}
+                >
+                  <Text style={styles.edit}>Edit</Text>
+                </Pressable>
+              )}
 
-          <Pressable
-            style={styles.action}
-            onPress={() => onDelete(field.id)}
-          >
-            <Text style={styles.delete}>×</Text>
-          </Pressable>
+              {onDelete && (
+                <Pressable
+                  style={styles.action}
+                  onPress={() => onDelete(field.id)}
+                >
+                  <Text style={styles.delete}>×</Text>
+                </Pressable>
+              )}
+
+            </View>
+          )}
+          
         </View>
       ))}
     </View>
@@ -104,6 +113,7 @@ const styles = StyleSheet.create({
   },
   content: {
     flex: 1,
+    minWidth: 0,
     marginLeft: 12,
   },
   name: {
@@ -116,9 +126,17 @@ const styles = StyleSheet.create({
     color: "#64748B",
     marginTop: 4,
   },
+  actions: {
+    flexDirection: "row",
+    alignItems: "center",
+    marginLeft: 8,
+  },
   action: {
+    minWidth: 36,
+    minHeight: 36,
+    alignItems: "center",
+    justifyContent: "center",
     paddingHorizontal: 8,
-    paddingVertical: 6,
   },
   edit: {
     color: "#2563EB",

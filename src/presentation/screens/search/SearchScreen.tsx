@@ -92,7 +92,6 @@ export function SearchScreen() {
           title="Search"
           subtitle="Find collections, items, tags and notes." 
           icon="search-outline"
-          iconColor="#2563EB"
         />
 
       <SearchBar

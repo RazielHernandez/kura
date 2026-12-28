@@ -18,7 +18,11 @@ import { Ionicons } from "@expo/vector-icons";
 
 import { CollectionFieldList } from "../../components/collections/CollectionFieldList";
 import { CollectionFieldForm } from "../../components/collections/CollectionFieldForm";
+import { CollectionPreview } from "../../components/collections/CollectionPreview";
+import { CollectionStepIndicator } from "../../components/collections/CollectionStepIndicator";
 import { COLORS, DEFAULT_COLOR, ICONS } from "../../../utils/constants";
+import { ErrorState } from "../../components/common/ErrorState";
+import { DetailScreenHeader } from "../../components/common/DetailScreenHeader";
 
 export interface DraftCollectionField {
   id: string;
@@ -237,34 +241,34 @@ export function CreateCollectionScreen({
   };
 
   if (isEditing && (!collection || collection.id !== collectionId)) {
+    // Loading state
+    if (isLoading) {
+      return (
+        <View style={styles.loadingContainer}>
+          <ActivityIndicator size="large" color="#2563EB" />
+          <Text style={styles.loadingText}>
+            Loading collection...
+          </Text>
+        </View>
+      );
+    }
+
+    // Error state
     return (
-      <View style={styles.loadingContainer}>
-        {isLoading ? (
-          <>
-            <ActivityIndicator size="large" color="#2563EB" />
-            <Text style={styles.loadingText}>
-              Loading collection...
-            </Text>
-          </>
-        ) : (
-          <>
-            <Text style={styles.errorText}>
-              {loadingError ?? "Unable to load collection."}
-            </Text>
-
-            <Pressable
-              style={styles.retryButton}
-              onPress={() => collectionId && loadDetails(collectionId)}
-            >
-              <Text style={styles.retryText}>Try again</Text>
-            </Pressable>
-
-            <Pressable onPress={() => router.back()}>
-              <Text style={styles.cancel}>Go back</Text>
-            </Pressable>
-          </>
-        )}
-      </View>
+      <ErrorState
+        title="Unable to load collection"
+        message="We couldn't retrieve this collection. Please try again."
+        details={loadingError ?? "The collection may no longer exist."}
+        icon="alert-circle-outline"
+        primaryActionLabel="Try again"
+        onPrimaryAction={() => {
+          if (collectionId) {
+            void loadDetails(collectionId);
+          }
+        }}
+        secondaryActionLabel="Go back"
+        onSecondaryAction={() => router.back()}
+      />
     );
   }
 
@@ -272,96 +276,29 @@ export function CreateCollectionScreen({
     <>
       <View style={styles.container}>
         {/* Header */}
-        <View style={styles.header}>
-          <Pressable onPress={() => router.back()}>
-            <Text style={styles.cancel}>Cancel</Text>
-          </Pressable>
-
-          <Text style={styles.headerTitle}>
-            {isEditing ? "Edit Collection" : "New Collection"}
-          </Text>
-
-          <Text style={styles.stepCounter}>
-            {currentStep}/3
-          </Text>
-        </View>
+        <DetailScreenHeader
+          onBack={() => router.back()}
+          backText="Cancel"
+          title={isEditing ? "Edit Collection" : "New Collection"}
+          rightText={`${currentStep}/3`}
+        />
 
         {/* Persistent collection preview */}
-        <View style={styles.previewCard}>
-          <View
-            style={[
-              styles.previewIcon,
-              { backgroundColor: color },
-            ]}
-          >
-            <Text style={styles.previewIconText}>{icon}</Text>
-          </View>
-
-          <View style={styles.previewInfo}>
-            <Text style={styles.previewName} numberOfLines={1}>
-              {name.trim() || "Collection name"}
-            </Text>
-
-            {/* <Text style={styles.previewDescription} numberOfLines={2}>
-              {description.trim() || "Your collection description"}
-            </Text> */}
-            <Text
-              style={[
-                styles.previewDescription,
-                !description.trim() && styles.previewDescriptionPlaceholder,
-              ]}
-              numberOfLines={2}
-            >
-              {description.trim() || "Add a description to your collection."}
-            </Text>
-
-            <Text style={styles.previewFields}>
-              {fields.length} {fields.length === 1 ? "custom field" : "custom fields"}
-            </Text>
-          </View>
-        </View>
+        <CollectionPreview
+          icon={icon}
+          color={color}
+          name={name}
+          description={description}
+          fieldsCount={fields.length}
+        />
 
         {/* Step indicator */}
-        <View style={styles.stepIndicator}>
-          {[
-            { number: 1, title: "Appearance" },
-            { number: 2, title: "Details" },
-            { number: 3, title: "Fields" },
-          ].map((step) => {
-            const active = currentStep === step.number;
-            const completed = currentStep > step.number;
-
-            return (
-              <Pressable
-                key={step.number}
-                style={styles.stepItem}
-                onPress={() => {
-                  if (step.number < currentStep) {
-                    setCurrentStep(step.number as CollectionStep);
-                  }
-                }}
-                disabled={step.number >= currentStep}
-              >
-                <View
-                  style={[
-                    styles.stepLine,
-                    (active || completed) && styles.activeStepLine,
-                  ]}
-                />
-
-                <Text
-                  style={[
-                    styles.stepLabel,
-                    active && styles.activeStepLabel,
-                    completed && styles.completedStepLabel,
-                  ]}
-                >
-                  {step.title}
-                </Text>
-              </Pressable>
-            );
-          })}
-        </View>
+        <CollectionStepIndicator
+          currentStep={currentStep}
+          onStepPress={(step) =>
+            setCurrentStep(step as CollectionStep)
+          }
+        />
 
         {/* Step content */}
         <ScrollView
@@ -592,95 +529,6 @@ const styles = StyleSheet.create({
     flex: 1,
     backgroundColor: "#F8FAFC",
     paddingTop: 55,
-  },
-  header: {
-    height: 55,
-    paddingHorizontal: 20,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    borderBottomWidth: 1,
-    borderBottomColor: "#E2E8F0",
-  },
-  headerTitle: {
-    fontSize: 17,
-    fontWeight: "600",
-    color: "#0F172A",
-  },
-  cancel: {
-    color: "#64748B",
-  },
-  stepCounter: {
-    color: "#64748B",
-    fontSize: 13,
-    fontWeight: "600",
-  },
-
-  // Preview
-  previewCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    padding: 14,
-    marginHorizontal: 24,
-    marginTop: 18,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-    gap: 14,
-  },
-  previewIcon: {
-    width: 52,
-    height: 52,
-    borderRadius: 15,
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  previewIconText: {
-    fontSize: 27,
-  },
-  previewInfo: {
-    flex: 1,
-    gap: 4,
-  },
-  previewName: {
-    fontSize: 16,
-    fontWeight: "700",
-    color: "#0F172A",
-  },
-
-  // Step indicator
-  stepIndicator: {
-    flexDirection: "row",
-    paddingHorizontal: 24,
-    marginTop: 24,
-    marginBottom: 12,
-    gap: 12,
-  },
-  stepItem: {
-    flex: 1,
-    gap: 8,
-  },
-  stepLine: {
-    height: 4,
-    borderRadius: 4,
-    backgroundColor: "#E2E8F0",
-  },
-  activeStepLine: {
-    backgroundColor: "#2563EB",
-  },
-  stepLabel: {
-    fontSize: 11,
-    color: "#94A3B8",
-    fontWeight: "500",
-  },
-  activeStepLabel: {
-    color: "#2563EB",
-    fontWeight: "700",
-  },
-  completedStepLabel: {
-    color: "#475569",
-    fontWeight: "600",
   },
 
   // Step content

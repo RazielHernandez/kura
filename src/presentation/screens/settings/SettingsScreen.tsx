@@ -402,7 +402,6 @@ export default function SettingsScreen() {
         title="Settings"
         subtitle="Your personal collection space" 
         icon="settings-outline"
-        iconColor="#2563EB"
       />
 
       <View style={styles.section}>

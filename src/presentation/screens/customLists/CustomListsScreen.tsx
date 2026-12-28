@@ -112,7 +112,6 @@ export function CustomListsScreen() {
             title="My Lists"
             subtitle="Organize your items into custom lists"
             icon="list-outline"
-            iconColor="#2563EB"
           />
         }
         ListEmptyComponent={renderEmptyState}

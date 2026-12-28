@@ -22,7 +22,7 @@ export interface DetailHeaderAction {
 interface DetailScreenHeaderProps {
   // Navigation
   onBack?: () => void;
-  showBackButton?: boolean;
+  backText?: string;
 
   // Title
   title?: string;
@@ -38,13 +38,12 @@ interface DetailScreenHeaderProps {
 
   // Actions
   actions?: DetailHeaderAction[];
-  // Right-side text
   rightText?: string;
 }
 
 export function DetailScreenHeader({
   onBack,
-  showBackButton = true,
+  backText,
 
   title,
   subtitle,
@@ -71,15 +70,15 @@ export function DetailScreenHeader({
     >
       {/* Left: Back button */}
       <View style={styles.sideContainer}>
-        {showBackButton && onBack ? (
+        {onBack ? (
           <Pressable
             style={[
-              styles.iconButton,
+              styles.backButton,
               { backgroundColor: iconButtonBackgroundColor },
             ]}
             onPress={onBack}
             accessibilityRole="button"
-            accessibilityLabel="Go back"
+            accessibilityLabel={backText || "Go back"}
             hitSlop={8}
           >
             <Ionicons
@@ -87,6 +86,18 @@ export function DetailScreenHeader({
               size={22}
               color={backButtonColor}
             />
+
+            {backText ? (
+              <Text
+                style={[
+                  styles.backText,
+                  { color: backButtonColor },
+                ]}
+                numberOfLines={1}
+              >
+                {backText}
+              </Text>
+            ) : null}
           </Pressable>
         ) : null}
       </View>
@@ -174,20 +185,37 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     position: "relative",
-    },
+  },
 
-    sideContainer: {
+  sideContainer: {
     flexDirection: "row",
     alignItems: "center",
-    },
+  },
 
-    titleContainer: {
+  titleContainer: {
     position: "absolute",
     left: 76,
     right: 76,
     alignItems: "center",
     justifyContent: "center",
-    },
+  },
+
+  backButton: {
+    minHeight: 40,
+    paddingHorizontal: 10,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: 6,
+  },
+
+  backText: {
+    fontSize: 13,
+    fontWeight: "600",
+  },
 
   title: {
     fontSize: 17,

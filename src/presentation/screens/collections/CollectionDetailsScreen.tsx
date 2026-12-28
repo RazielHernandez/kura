@@ -9,14 +9,18 @@ import {
   Text,
   View,
 } from "react-native";
+import { Ionicons } from "@expo/vector-icons";
 
 import { useCollectionDetailsStore } from "../../../database/stores/collections/CollectionDetailsStore";
 import { useCollectionStore } from "../../../database/stores/collections/collectionStore";
 import { collectionExportFileService } from "../../../database/backup/CollectionExportFileService";
 
+import { CollectionFieldsSheet } from "../../components/collections/CollectionFieldsSheet";
 import { ErrorState } from "../../components/common/ErrorState";
 import { DetailScreenHeader } from "../../components/common/DetailScreenHeader";
 import { FloatingActionBar } from "../../components/common/FloatingActionBar";
+import { withOpacity } from "../../../utils/colorUtils";
+import ScreenContainer from "../../components/common/ScreenContainer";
 
 interface CollectionDetailsScreenProps {
   collectionId: string;
@@ -62,6 +66,7 @@ export function CollectionDetailsScreen({
   );
 
   const [isExporting, setIsExporting] = useState(false);
+  const [fieldsSheetVisible, setFieldsSheetVisible] = useState(false);
 
   useFocusEffect(
     useCallback(() => {
@@ -148,249 +153,258 @@ export function CollectionDetailsScreen({
   const color = collection.color ?? "#2563EB";
 
   return (
-    <View style={styles.container}>
-      <DetailScreenHeader
-        onBack={() => router.back()}
-        title={collection.name}
-        subtitle="Collection Details"
-        backgroundColor="#F8FAFC"
-      />
+    <ScreenContainer scrollable={false}>
+      {/* <View style={styles.container}> */}
+        <DetailScreenHeader
+          onBack={() => router.back()}
+          title="Collection Details"
+          backgroundColor="#F8FAFC"
+        />
 
-      <ScrollView
-        contentContainerStyle={styles.content}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.collectionHeader}>
-          <View
-            style={[
-              styles.iconContainer,
-              { backgroundColor: `${color}20` },
-            ]}
-          >
-            <Text style={styles.icon}>
-              {collection.icon ?? "📦"}
-            </Text>
+        <ScrollView
+          contentContainerStyle={styles.content}
+          showsVerticalScrollIndicator={false}
+        >
+          {/* Collection header */}
+          <View style={styles.collectionHeader}>
+            <View
+              style={[
+                styles.iconContainer,
+                { backgroundColor: withOpacity(color, 0.12) },
+              ]}
+            >
+              <Text style={styles.icon}>
+                {collection.icon ?? "📦"}
+              </Text>
+            </View>
+
+            <Text style={styles.title}>{collection.name}</Text>
+
+            {collection.description ? (
+              <Text style={styles.description}>
+                {collection.description}
+              </Text>
+            ) : null}
+
+            {/* Collection actions */}
+            <View style={styles.collectionActions}>
+              <Pressable
+                style={[
+                  styles.collectionActionButton,
+                  {
+                    backgroundColor: withOpacity(color, 0.12),
+                    borderColor: withOpacity(color, 0.25),
+                  },
+                ]}
+                onPress={() => setFieldsSheetVisible(true)}
+              >
+                <Ionicons
+                  name="options-outline"
+                  size={18}
+                  color={color}
+                />
+
+                <Text
+                  style={[styles.collectionActionText, { color }]}
+                  numberOfLines={1}
+                >
+                  Fields ({fields.length})
+                </Text>
+              </Pressable>
+
+              <Pressable
+                style={[
+                  styles.tagsButton,
+                  {
+                    backgroundColor: withOpacity(color, 0.12),
+                    borderColor: withOpacity(color, 0.25),
+                  },
+                ]}
+                onPress={() =>
+                  router.push(`/collections/${collectionId}/tags`)
+                }
+              >
+                <Ionicons
+                  name="pricetags-outline"
+                  size={18}
+                  color={color}
+                />
+
+                <Text style={[styles.tagsButtonText, { color }]}>
+                  Manage tags
+                </Text>
+              </Pressable>
+            </View>
           </View>
 
-          <Text style={styles.title}>{collection.name}</Text>
+          {/* Items section */}
+          <View style={styles.itemsSection}>
+            <View style={styles.itemsHeader}>
+              <Text style={styles.sectionTitle}>
+                Items ({items.length})
+              </Text>
 
-          {collection.description ? (
-            <Text style={styles.description}>
-              {collection.description}
-            </Text>
-          ) : null}
-        </View>
-
-        <View style={styles.sectionHeader}>
-          <Text style={styles.sectionTitle}>Custom Fields</Text>
-
-          <Text style={styles.count}>
-            {fields.length}
-          </Text>
-        </View>
-
-        {fields.length === 0 ? (
-          <View style={styles.emptyCard}>
-            <Text style={styles.emptyTitle}>
-              No custom fields
-            </Text>
-            <Text style={styles.emptyText}>
-              This collection doesn't have any custom fields.
-            </Text>
-          </View>
-        ) : (
-          <View style={styles.fieldsContainer}>
-            {fields.map((field, index) => (
-              <View key={field.id} style={styles.fieldCard}>
-                <View style={styles.fieldOrder}>
-                  <Text style={styles.fieldOrderText}>
-                    {index + 1}
+              <View style={styles.itemsActions}>
+                <Pressable
+                  onPress={() =>
+                    router.push(
+                      `/collections/${collectionId}/deleted-items`
+                    )
+                  }
+                >
+                  <Text style={styles.deletedItemsText}>
+                    Deleted
                   </Text>
-                </View>
+                </Pressable>
 
-                <View style={styles.fieldContent}>
-                  <Text style={styles.fieldName}>
-                    {field.name}
+                <Pressable
+                  onPress={() =>
+                    router.push(
+                      `/collections/${collectionId}/items/new`
+                    )
+                  }
+                >
+                  <Text style={styles.addItemText}>
+                    + Add Item
                   </Text>
-
-                  <Text style={styles.fieldType}>
-                    {field.fieldType}
-                  </Text>
-                </View>
-
-                {field.required ? (
-                  <View style={styles.requiredBadge}>
-                    <Text style={styles.requiredText}>
-                      Required
-                    </Text>
-                  </View>
-                ) : null}
+                </Pressable>
               </View>
-            ))}
-          </View>
-        )}
-
-        <View style={styles.tagsSection}>
-          <View>
-            <Text style={styles.sectionTitle}>Tags</Text>
-            <Text style={styles.tagsDescription}>
-              Organize your items with custom tags.
-            </Text>
-          </View>
-
-          <Pressable
-            style={styles.manageTagsButton}
-            onPress={() =>
-              router.push(`/collections/${collectionId}/tags`)
-            }
-          >
-            <Text style={styles.manageTagsButtonText}>
-              Manage Tags
-            </Text>
-          </Pressable>
-        </View>
-        
-        <View style={styles.itemsSection}>
-          
-          <View style={styles.itemsHeader}>
-            <Text style={styles.sectionTitle}>
-              Items ({items.length})
-            </Text>
-
-            <View style={styles.itemsActions}>
-              <Pressable
-                onPress={() =>
-                  router.push(
-                    `/collections/${collectionId}/deleted-items`
-                  )
-                }
-              >
-                <Text style={styles.deletedItemsText}>
-                  Deleted
-                </Text>
-              </Pressable>
-
-              <Pressable
-                onPress={() =>
-                  router.push(
-                    `/collections/${collectionId}/items/new`
-                  )
-                }
-              >
-                <Text style={styles.addItemText}>
-                  + Add Item
-                </Text>
-              </Pressable>
             </View>
-          </View>
 
+            <View style={styles.itemsCard}>
+              {items.length === 0 ? (
+                <View style={styles.emptyItems}>
+                  <Ionicons
+                    name="cube-outline"
+                    size={32}
+                    color="#94A3B8"
+                  />
 
-          {items.length === 0 ? (
-            <View style={styles.emptyItems}>
-              <Text style={styles.emptyItemsText}>
-                No items yet
-              </Text>
+                  <Text style={styles.emptyItemsText}>
+                    No items yet
+                  </Text>
 
-              <Text style={styles.emptyItemsDescription}>
-                Start adding items to this collection.
-              </Text>
-            </View>
-          ) : (
-            
-            items.map((item) => (
-              <Pressable
-                key={item.id}
-                onPress={() =>
-                  router.push(
-                    `/collections/${collectionId}/items/${item.id}`
-                  )
-                }
-              >
-                <View style={styles.itemCard}>
-                  <View style={styles.itemInfo}>
-                    <Text style={styles.itemName}>
-                      {item.name}
-                    </Text>
-
-                    {item.description && (
-                      <Text style={styles.itemDescription}>
-                        {item.description}
-                      </Text>
-                    )}
-                  </View>
-
-                  {item.favorite && (
-                    <Text style={styles.favoriteIcon}>★</Text>
-                  )}
+                  <Text style={styles.emptyItemsDescription}>
+                    Start adding items to this collection.
+                  </Text>
                 </View>
-              </Pressable>
-            ))
+              ) : (
+                items.map((item, index) => (
+                  <Pressable
+                    key={item.id}
+                    onPress={() =>
+                      router.push(
+                        `/collections/${collectionId}/items/${item.id}`
+                      )
+                    }
+                  >
+                    <View
+                      style={[
+                        styles.itemCard,
+                        index === items.length - 1 &&
+                          styles.lastItemCard,
+                      ]}
+                    >
+                      <View style={styles.itemInfo}>
+                        <Text style={styles.itemName}>
+                          {item.name}
+                        </Text>
 
-          )}
-        </View>
-      </ScrollView>
+                        {item.description ? (
+                          <Text style={styles.itemDescription}>
+                            {item.description}
+                          </Text>
+                        ) : null}
+                      </View>
 
-      <FloatingActionBar
-        position="bottom-right"
-        orientation="vertical"
-        actions={[
-          {
-            icon: "create-outline",
-            accessibilityLabel: "Edit collection",
-            onPress: () =>
-              router.push(`/collections/${collectionId}/edit`),
-          },
-          {
-            icon: "share-outline",
-            accessibilityLabel: "Export collection",
-            onPress: handleExportCollection,
-            loading: isExporting,
-            disabled: isExporting,
-          },
-          {
-            icon: "trash-outline",
-            accessibilityLabel: "Delete collection",
-            color: "#DC2626",
-            backgroundColor: "#FEF2F2",
-            onPress: handleDeleteCollection,
-          },
-        ]}
-      />
-    </View>
+                      {item.favorite && (
+                        <Text style={styles.favoriteIcon}>★</Text>
+                      )}
+                    </View>
+                  </Pressable>
+                ))
+              )}
+            </View>
+          </View>
+        </ScrollView>
+
+        <FloatingActionBar
+          position="bottom-right"
+          orientation="vertical"
+          actions={[
+            {
+              icon: "trash-outline",
+              accessibilityLabel: "Delete collection",
+              color: "#DC2626",
+              backgroundColor: "#FEF2F2",
+              onPress: handleDeleteCollection,
+            },
+            {
+              icon: "share-outline",
+              accessibilityLabel: "Export collection",
+              onPress: handleExportCollection,
+              loading: isExporting,
+              disabled: isExporting,
+            },
+            {
+              icon: "create-outline",
+              accessibilityLabel: "Edit collection",
+              onPress: () =>
+                router.push(`/collections/${collectionId}/edit`),
+            },
+            {
+              icon: "add-outline",
+              accessibilityLabel: "Add item",
+              color: "#EFF6FF",
+              backgroundColor: "#2563EB",
+              onPress: () =>
+                router.push(
+                  `/collections/${collectionId}/items/new`
+                )
+            },
+            
+          ]}
+        />
+
+        <CollectionFieldsSheet
+          visible={fieldsSheetVisible}
+          fields={fields}
+          collectionColor={color}
+          onClose={() => setFieldsSheetVisible(false)}
+        />
+      {/* </View> */}
+    </ScreenContainer>
+    
   );
 }
 
+
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F8FAFC",
-    paddingTop: 55,
-  },
-  header: {
-    paddingHorizontal: 24,
-    height: 50,
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-  },
-  backButton: {
-    fontSize: 16,
-    color: "#2563EB",
-    fontWeight: "600",
-  },
-  headerAction: {
-    color: "#2563EB",
-    fontWeight: "600",
-  },
+
   content: {
     padding: 24,
-    paddingBottom: 48,
   },
+
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+    padding: 24,
+    backgroundColor: "#F8FAFC",
+  },
+
+  statusText: {
+    marginTop: 12,
+    textAlign: "center",
+    color: "#64748B",
+  },
+
   collectionHeader: {
     alignItems: "center",
     paddingVertical: 12,
     marginBottom: 12,
   },
+
   iconContainer: {
     width: 84,
     height: 84,
@@ -399,183 +413,98 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: 16,
   },
+
   icon: {
     fontSize: 40,
   },
+
   title: {
     fontSize: 26,
     fontWeight: "700",
     color: "#0F172A",
     textAlign: "center",
   },
+
   description: {
     fontSize: 14,
     color: "#64748B",
     marginTop: 8,
     textAlign: "center",
   },
-  sectionHeader: {
+
+  collectionActions: {
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
-    marginTop: 16,
-    marginBottom: 14,
-  },
-  sectionTitle: {
-    fontSize: 19,
-    fontWeight: "700",
-    color: "#0F172A",
-  },
-  count: {
-    fontSize: 13,
-    fontWeight: "600",
-    color: "#64748B",
-    backgroundColor: "#E2E8F0",
-    paddingHorizontal: 10,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
-  fieldsContainer: {
+    justifyContent: "center",
     gap: 10,
+    marginTop: 20,
+    width: "100%",
   },
-  fieldCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 14,
-    padding: 14,
+
+  collectionActionButton: {
+    flex: 1,
+    minHeight: 44,
     flexDirection: "row",
     alignItems: "center",
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
-  },
-  fieldOrder: {
-    width: 30,
-    height: 30,
-    borderRadius: 9,
-    backgroundColor: "#EFF6FF",
-    alignItems: "center",
     justifyContent: "center",
-  },
-  fieldOrderText: {
-    color: "#2563EB",
-    fontWeight: "600",
-  },
-  fieldContent: {
-    flex: 1,
-    marginLeft: 12,
-  },
-  fieldName: {
-    fontSize: 14,
-    fontWeight: "600",
-    color: "#0F172A",
-  },
-  fieldType: {
-    fontSize: 12,
-    color: "#64748B",
-    marginTop: 4,
-  },
-  requiredBadge: {
-    backgroundColor: "#FEF2F2",
-    paddingHorizontal: 8,
-    paddingVertical: 5,
-    borderRadius: 8,
-  },
-  requiredText: {
-    fontSize: 11,
-    fontWeight: "600",
-    color: "#DC2626",
-  },
-  emptyCard: {
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    padding: 24,
-    alignItems: "center",
+    gap: 8,
+    paddingHorizontal: 12,
+    borderRadius: 22,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
-  },
-  emptyTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    color: "#0F172A",
-  },
-  emptyText: {
-    fontSize: 13,
-    color: "#64748B",
-    textAlign: "center",
-    marginTop: 8,
-  },
-  primaryButton: {
-    marginTop: 20,
-    backgroundColor: "#2563EB",
-    paddingHorizontal: 20,
-    paddingVertical: 12,
-    borderRadius: 12,
-  },
-  primaryButtonText: {
-    color: "#FFFFFF",
-    fontWeight: "600",
-  },
-  center: {
-    flex: 1,
-    justifyContent: "center",
-    alignItems: "center",
-    padding: 24,
-    backgroundColor: "#F8FAFC",
-  },
-  statusText: {
-    marginTop: 12,
-    textAlign: "center",
-    color: "#64748B",
-  },
-  errorTitle: {
-    fontSize: 18,
-    fontWeight: "600",
-    color: "#DC2626",
-  },
-  backText: {
-    color: "#2563EB",
-    marginTop: 20,
   },
 
-  tagsSection: {
-    marginTop: 28,
-    padding: 18,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 16,
-    borderWidth: 1,
-    borderColor: "#E2E8F0",
+  collectionActionText: {
+    fontSize: 13,
+    fontWeight: "600",
+  },
+
+  tagsButton: {
+    flex: 1,
+    minHeight: 44,
     flexDirection: "row",
     alignItems: "center",
-    justifyContent: "space-between",
+    justifyContent: "center",
+    gap: 8,
+    paddingHorizontal: 12,
+    borderRadius: 22,
+    backgroundColor: "#F1F5F9",
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
   },
 
-  tagsDescription: {
-    fontSize: 12,
-    color: "#64748B",
-    marginTop: 5,
-  },
-
-  manageTagsButton: {
-    backgroundColor: "#EFF6FF",
-    paddingHorizontal: 14,
-    paddingVertical: 10,
-    borderRadius: 10,
-  },
-
-  manageTagsButtonText: {
-    color: "#2563EB",
+  tagsButtonText: {
     fontSize: 13,
     fontWeight: "600",
+    color: "#475569",
   },
 
   itemsSection: {
-    marginTop: 24,
+    marginTop: 14,
   },
 
   itemsHeader: {
     flexDirection: "row",
     justifyContent: "space-between",
     alignItems: "center",
-    marginBottom: 16,
+    marginBottom: 14,
+    marginHorizontal: 14,
+  },
+
+  sectionTitle: {
+    fontSize: 19,
+    fontWeight: "700",
+    color: "#0F172A",
+  },
+
+  itemsActions: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 16,
+  },
+
+  deletedItemsText: {
+    color: "#64748B",
+    fontWeight: "600",
   },
 
   addItemText: {
@@ -583,10 +512,16 @@ const styles = StyleSheet.create({
     fontWeight: "600",
   },
 
+  itemsCard: {
+    backgroundColor: "#FFFFFF",
+    borderRadius: 18,
+    padding: 8,
+    borderWidth: 1,
+    borderColor: "#E2E8F0",
+  },
+
   emptyItems: {
-    padding: 24,
-    borderRadius: 12,
-    backgroundColor: "#F3F4F6",
+    padding: 28,
     alignItems: "center",
   },
 
@@ -594,12 +529,14 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: "600",
     color: "#374151",
+    marginTop: 12,
   },
 
   emptyItemsDescription: {
     fontSize: 13,
     color: "#6B7280",
     marginTop: 6,
+    textAlign: "center",
   },
 
   itemCard: {
@@ -607,11 +544,14 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "space-between",
     backgroundColor: "#FFFFFF",
-    padding: 16,
+    padding: 14,
     borderRadius: 12,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
+    borderBottomWidth: 1,
+    borderBottomColor: "#F1F5F9",
+  },
+
+  lastItemCard: {
+    borderBottomWidth: 0,
   },
 
   itemInfo: {
@@ -634,27 +574,5 @@ const styles = StyleSheet.create({
     fontSize: 20,
     color: "#F59E0B",
     marginLeft: 12,
-  },
-
-  itemsActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 16,
-  },
-
-  deletedItemsText: {
-    color: "#64748B",
-    fontWeight: "600",
-  },
-
-  headerActions: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 20,
-  },
-
-  deleteAction: {
-    color: "#DC2626",
-    fontWeight: "600",
   },
 });
