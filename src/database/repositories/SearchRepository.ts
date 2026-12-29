@@ -3,12 +3,13 @@ import { BaseRepository } from "./BaseRepository";
 import { BaseEntity } from "../models/BaseEntity";
 import { CollectionSearchResult, ItemSearchResult, SearchMatchType } from "../models/ItemSearchResult";
 
-
 interface ItemSearchRow {
   itemId: string;
   itemName: string;
   collectionId: string;
   collectionName: string;
+  collectionIcon: string;
+  collectionColor: string;
   favorite: number;
   updatedAt: string;
 
@@ -55,6 +56,8 @@ export class SearchRepository extends BaseRepository<BaseEntity> {
           i.name AS itemName,
           i.collectionId,
           c.name AS collectionName,
+          c.icon AS collectionIcon,
+          c.color AS collectionColor,
           i.favorite,
           i.updatedAt,
 
@@ -163,6 +166,8 @@ export class SearchRepository extends BaseRepository<BaseEntity> {
         collectionName: row.collectionName,
         favorite: Boolean(row.favorite),
         updatedAt: row.updatedAt,
+        collectionIcon: row.collectionIcon,
+        collectionColor: row.collectionColor,
         matchedBy,
       };
     });

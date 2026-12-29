@@ -1,4 +1,3 @@
-
 import { Pressable, StyleSheet, TextInput, View } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
@@ -18,7 +17,7 @@ export default function SearchBar({
       <Ionicons
         name="search-outline"
         size={21}
-        color="#64748B"
+        color="#0f593f"
       />
 
       <TextInput
@@ -55,10 +54,11 @@ const styles = StyleSheet.create({
   container: {
     height: 52,
     paddingHorizontal: 14,
-    backgroundColor: "#FFFFFF",
-    borderRadius: 14,
+    backgroundColor: "rgba(37, 99, 235, 0.06)",
+    borderRadius: 22,
+    padding: 16,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "rgba(37, 99, 235, 0.10)",
     flexDirection: "row",
     alignItems: "center",
     gap: 10,

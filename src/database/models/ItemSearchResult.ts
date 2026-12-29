@@ -10,6 +10,8 @@ export interface ItemSearchResult {
   itemName: string;
   collectionId: string;
   collectionName: string;
+  collectionIcon: string;
+  collectionColor: string;
   favorite: boolean;
   updatedAt: string;
   matchedBy: SearchMatchType[];

@@ -9,13 +9,14 @@ import {
   View,
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useSearchStore } from "../../../database/stores/search/SearchStore";
 
 import ScreenHeader from "../../components/common/ScreenHeader"
 import SearchBar from "../../components/search/SearchBar";
 import ScreenContainer from "../../components/common/ScreenContainer";
+import SearchItemResult from "../../components/search/SearchItemResult";
+import SearchCollectionResult from "../../components/search/SearchCollectionResult";
 
 const MATCH_LABELS: Record<string, string> = {
   name: "Name",
@@ -48,7 +49,6 @@ export function SearchScreen() {
 
   const setQuery = useSearchStore((state) => state.setQuery);
   const search = useSearchStore((state) => state.search);
-  const insets = useSafeAreaInsets();
 
   const [isDebouncing, setIsDebouncing] = useState(false);
 
@@ -70,8 +70,7 @@ export function SearchScreen() {
     return () => clearTimeout(timeout);
   }, [query, search]);
 
-  const hasResults =
-    results.collections.length > 0 || results.items.length > 0;
+  const hasResults = results.collections.length > 0 || results.items.length > 0;
 
   const handleOpenCollection = (collectionId: string) => {
     router.push(`/collections/${collectionId}`);
@@ -106,7 +105,7 @@ export function SearchScreen() {
             <Ionicons
               name="search-outline"
               size={34}
-              color="#2563EB"
+              color="#188175"
             />
           </View>
 
@@ -165,7 +164,7 @@ export function SearchScreen() {
         </View>
       ) : (
         <>
-          {results.collections.length > 0 && (
+          {/* {results.collections.length > 0 && (
             <View style={styles.section}>
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>
@@ -190,7 +189,7 @@ export function SearchScreen() {
                     <Ionicons
                       name="albums-outline"
                       size={21}
-                      color="#2563EB"
+                      color="#198474"
                     />
                   </View>
 
@@ -216,7 +215,7 @@ export function SearchScreen() {
                   <Ionicons
                     name="chevron-forward"
                     size={19}
-                    color="#94A3B8"
+                    color="#209479"
                   />
                 </Pressable>
               ))}
@@ -227,65 +226,70 @@ export function SearchScreen() {
             <View style={styles.section}>
               <View style={styles.sectionHeader}>
                 <Text style={styles.sectionTitle}>
-                  Items
+                  Items found
                 </Text>
+
                 <Text style={styles.count}>
                   {results.items.length}
                 </Text>
               </View>
 
               {results.items.map((item) => (
-                <Pressable
+                <SearchItemResult
                   key={item.itemId}
-                  style={styles.resultCard}
+                  item={item}
                   onPress={() =>
                     handleOpenItem(item.collectionId, item.itemId)
                   }
-                  accessibilityRole="button"
-                  accessibilityLabel={`Open item ${item.itemName} in ${item.collectionName}`}
-                >
-                  <View style={styles.itemIcon}>
-                    <Ionicons
-                      name="cube-outline"
-                      size={21}
-                      color="#64748B"
-                    />
-                  </View>
+                />
+              ))}
+            </View>
+          )} */}
 
-                  <View style={styles.resultInfo}>
-                    <View style={styles.itemTitleRow}>
-                      <Text
-                        style={styles.resultTitle}
-                        numberOfLines={1}
-                      >
-                        {item.itemName}
-                      </Text>
+          {results.collections.length > 0 && (
+            <View style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>
+                  Collections
+                </Text>
 
-                      {item.favorite && (
-                        <Ionicons
-                          name="star"
-                          size={15}
-                          color="#F59E0B"
-                        />
-                      )}
-                    </View>
+                <Text style={styles.count}>
+                  {results.collections.length}
+                </Text>
+              </View>
 
-                    <Text
-                      style={styles.collectionName}
-                      numberOfLines={1}
-                    >
-                      {item.collectionName}
-                    </Text>
+              {results.collections.map((collection) => (
+                <SearchCollectionResult
+                  key={collection.collectionId}
+                  collection={collection}
+                  onPress={() =>
+                    handleOpenCollection(collection.collectionId)
+                  }
+                />
+              ))}
+            </View>
+          )}
 
-                    <MatchIndicators matches={item.matchedBy} />
-                  </View>
+          {results.items.length > 0 && (
+            <View style={styles.section}>
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>
+                  Items found
+                </Text>
 
-                  <Ionicons
-                    name="chevron-forward"
-                    size={19}
-                    color="#94A3B8"
-                  />
-                </Pressable>
+                <Text style={styles.count}>
+                  {results.items.length}
+                </Text>
+              </View>
+
+              {results.items.map((item) => (
+                <SearchItemResult
+                  key={item.itemId}
+                  item={item}
+                  onPress={() =>
+                    handleOpenItem(item.collectionId, item.itemId)
+                  }
+                />
               ))}
             </View>
           )}
@@ -298,7 +302,7 @@ export function SearchScreen() {
 
 const styles = StyleSheet.create({
   section: {
-    marginBottom: 28,
+    marginTop: 24,
   },
   sectionHeader: {
     flexDirection: "row",
@@ -312,10 +316,12 @@ const styles = StyleSheet.create({
     color: "#0F172A",
   },
   count: {
-    fontSize: 13,
+    fontSize: 18,
     fontWeight: "600",
-    color: "#64748B",
-    backgroundColor: "#E2E8F0",
+    color: "#389e88",
+    backgroundColor: "rgba(37, 99, 235, 0.06)",
+    borderColor: "rgba(37, 99, 235, 0.10)",
+    borderWidth: 1,
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
@@ -323,12 +329,12 @@ const styles = StyleSheet.create({
   resultCard: {
     flexDirection: "row",
     alignItems: "center",
-    backgroundColor: "#FFFFFF",
+    backgroundColor: "#ffffff",
     borderRadius: 16,
     padding: 16,
     marginBottom: 12,
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#3fbfa1",
     gap: 12,
   },
   collectionIcon: {
@@ -385,7 +391,7 @@ const styles = StyleSheet.create({
   matchText: {
     fontSize: 11,
     fontWeight: "600",
-    color: "#2563EB",
+    color: "#199583",
   },
   emptyState: {
     flex: 1,
@@ -398,7 +404,10 @@ const styles = StyleSheet.create({
     width: 72,
     height: 72,
     borderRadius: 22,
-    backgroundColor: "#EFF6FF",
+    backgroundColor: "rgba(37, 99, 235, 0.06)",
+    padding: 16,
+    borderWidth: 1,
+    borderColor: "rgba(37, 99, 235, 0.10)",
     alignItems: "center",
     justifyContent: "center",
     marginBottom: 18,

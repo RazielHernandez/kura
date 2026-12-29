@@ -8,6 +8,7 @@ import {
   ViewStyle,
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import AnimatedBackground from "./AnimatedBackground";
 
 interface ScreenContainerProps {
   children: ReactNode;
@@ -29,6 +30,10 @@ export default function ScreenContainer({
 }: ScreenContainerProps) {
   return (
     <SafeAreaView style={styles.screen} edges={edges}>
+
+      {/* Animated background */}
+      <AnimatedBackground />
+      
       {scrollable ? (
         <ScrollView
           style={styles.scrollView}
