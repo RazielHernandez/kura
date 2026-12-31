@@ -12,6 +12,7 @@ import {
 
 import { useCollectionStore } from "../../../database/stores/collections/collectionStore";
 import { CollectionCard } from "../../components/collections/CollectionCard";
+import { Ionicons } from "@expo/vector-icons";
 import ScreenHeader from "../../components/common/ScreenHeader";
 import ScreenContainer from "../../components/common/ScreenContainer";
 import { FloatingActionBar } from "../../components/common/FloatingActionBar";
@@ -101,12 +102,40 @@ export function CollectionsScreen() {
           <CollectionCard collection={item} />
         )}
         ListHeaderComponent={
-          <ScreenHeader
-            title="Collections"
-            subtitle="Organize the things you love into collections"
-            icon="albums-outline"
-          />
+          <>
+            <ScreenHeader
+              title="Collections"
+              subtitle="Organize the things you love into collections"
+              icon="albums-outline"
+            />
+
+            {!isLoading && !error && (
+              <View style={styles.sectionHeader}>
+                <Text style={styles.sectionTitle}>
+                  Collections ({collections.length})
+                </Text>
+
+                <Pressable
+                  style={styles.deletedButton}
+                  onPress={() => router.push("/collections/deleted")}
+                  accessibilityRole="button"
+                  accessibilityLabel="View deleted collections"
+                >
+                  <Ionicons
+                    name="trash-outline"
+                    size={16}
+                    color="#64748B"
+                  />
+
+                  <Text style={styles.deletedButtonText}>
+                    Deleted
+                  </Text>
+                </Pressable>
+              </View>
+            )}
+          </>
         }
+
         ListEmptyComponent={renderEmptyState}
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
@@ -115,20 +144,14 @@ export function CollectionsScreen() {
       <FloatingActionBar
         position="bottom-right"
         orientation="vertical"
+        backgroundColor="#2aa57e5a"
         actions={[
-          {
-            icon: "trash-bin",
-            accessibilityLabel: "Deleted collections",
-            onPress: () => router.push("/collections/deleted"),
-            color: "#808080",
-            backgroundColor: "#d6d4d4",
-          },
           {
             icon: "add-outline",
             accessibilityLabel: "Create new collection",
             onPress: () => router.push("/collections/new"),
-            color: "#EFF6FF",
-            backgroundColor: "#2563EB",
+            color: "#effffa",
+            backgroundColor: "#1ea489",
           },
         ]}
       />
@@ -186,4 +209,33 @@ const styles = StyleSheet.create({
     color: "#FFFFFF",
     fontWeight: "600",
   },
+
+  sectionHeader: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    marginTop: 12,
+    marginBottom: 12,
+    paddingHorizontal: 4,
+  },
+  sectionTitle: {
+    fontSize: 17,
+    fontWeight: "700",
+    color: "#0F172A",
+  },
+  deletedButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+    paddingVertical: 7,
+    paddingHorizontal: 11,
+    borderRadius: 10,
+    backgroundColor: "#F1F5F9",
+  },
+  deletedButtonText: {
+    fontSize: 13,
+    fontWeight: "600",
+    color: "#64748B",
+  },
+
 });

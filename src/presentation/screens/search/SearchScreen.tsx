@@ -2,8 +2,6 @@ import { useEffect, useState } from "react";
 import { router } from "expo-router";
 import {
   ActivityIndicator,
-  Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   View,
@@ -17,29 +15,7 @@ import SearchBar from "../../components/search/SearchBar";
 import ScreenContainer from "../../components/common/ScreenContainer";
 import SearchItemResult from "../../components/search/SearchItemResult";
 import SearchCollectionResult from "../../components/search/SearchCollectionResult";
-
-const MATCH_LABELS: Record<string, string> = {
-  name: "Name",
-  item: "Name",
-  description: "Description",
-  customField: "Custom field",
-  tag: "Tag",
-  note: "Note",
-};
-
-function MatchIndicators({ matches }: { matches: string[] }) {
-  return (
-    <View style={styles.matchContainer}>
-      {matches.map((match) => (
-        <View key={match} style={styles.matchBadge}>
-          <Text style={styles.matchText}>
-            {MATCH_LABELS[match] ?? match}
-          </Text>
-        </View>
-      ))}
-    </View>
-  );
-}
+import { ErrorState } from "../../components/common/ErrorState";
 
 export function SearchScreen() {
   const query = useSearchStore((state) => state.query);
@@ -124,26 +100,14 @@ export function SearchScreen() {
           <Text style={styles.statusText}>Searching...</Text>
         </View>
       ) : error ? (
-        <View style={styles.statusContainer}>
-          <Ionicons
-            name="alert-circle-outline"
-            size={32}
-            color="#DC2626"
-          />
-          <Text style={styles.errorTitle}>
-            Unable to search
-          </Text>
-          <Text style={styles.statusText}>{error}</Text>
-
-          <Pressable
-            style={styles.retryButton}
-            onPress={() => search(query)}
-          >
-            <Text style={styles.retryButtonText}>
-              Try again
-            </Text>
-          </Pressable>
-        </View>
+        <ErrorState 
+          title="Unable to search"
+          message={error}
+          primaryActionLabel="Try again"
+          onPrimaryAction={() => search(query)}
+          secondaryActionLabel="Clear search"
+          onSecondaryAction={() => setQuery("")}
+        />
       ) : !hasResults ? (
         <View style={styles.emptyState}>
           <View style={styles.emptyIconContainer}>
@@ -164,87 +128,6 @@ export function SearchScreen() {
         </View>
       ) : (
         <>
-          {/* {results.collections.length > 0 && (
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>
-                  Collections
-                </Text>
-                <Text style={styles.count}>
-                  {results.collections.length}
-                </Text>
-              </View>
-
-              {results.collections.map((collection) => (
-                <Pressable
-                  key={collection.collectionId}
-                  style={styles.resultCard}
-                  onPress={() =>
-                    handleOpenCollection(collection.collectionId)
-                  }
-                  accessibilityRole="button"
-                  accessibilityLabel={`Open collection ${collection.collectionName}`}
-                >
-                  <View style={styles.collectionIcon}>
-                    <Ionicons
-                      name="albums-outline"
-                      size={21}
-                      color="#198474"
-                    />
-                  </View>
-
-                  <View style={styles.resultInfo}>
-                    <Text style={styles.resultTitle}>
-                      {collection.collectionName}
-                    </Text>
-
-                    {collection.description ? (
-                      <Text
-                        style={styles.resultDescription}
-                        numberOfLines={2}
-                      >
-                        {collection.description}
-                      </Text>
-                    ) : null}
-
-                    <MatchIndicators
-                      matches={[collection.matchedBy]}
-                    />
-                  </View>
-
-                  <Ionicons
-                    name="chevron-forward"
-                    size={19}
-                    color="#209479"
-                  />
-                </Pressable>
-              ))}
-            </View>
-          )}
-
-          {results.items.length > 0 && (
-            <View style={styles.section}>
-              <View style={styles.sectionHeader}>
-                <Text style={styles.sectionTitle}>
-                  Items found
-                </Text>
-
-                <Text style={styles.count}>
-                  {results.items.length}
-                </Text>
-              </View>
-
-              {results.items.map((item) => (
-                <SearchItemResult
-                  key={item.itemId}
-                  item={item}
-                  onPress={() =>
-                    handleOpenItem(item.collectionId, item.itemId)
-                  }
-                />
-              ))}
-            </View>
-          )} */}
 
           {results.collections.length > 0 && (
             <View style={styles.section}>
@@ -300,6 +183,7 @@ export function SearchScreen() {
   );
 }
 
+
 const styles = StyleSheet.create({
   section: {
     marginTop: 24,
@@ -325,73 +209,6 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 4,
     borderRadius: 12,
-  },
-  resultCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    backgroundColor: "#ffffff",
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 12,
-    borderWidth: 1,
-    borderColor: "#3fbfa1",
-    gap: 12,
-  },
-  collectionIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
-    backgroundColor: "#EFF6FF",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  itemIcon: {
-    width: 42,
-    height: 42,
-    borderRadius: 12,
-    backgroundColor: "#F1F5F9",
-    alignItems: "center",
-    justifyContent: "center",
-  },
-  resultInfo: {
-    flex: 1,
-  },
-  resultTitle: {
-    fontSize: 15,
-    fontWeight: "600",
-    color: "#0F172A",
-  },
-  resultDescription: {
-    fontSize: 13,
-    color: "#64748B",
-    marginTop: 4,
-  },
-  collectionName: {
-    fontSize: 12,
-    color: "#64748B",
-    marginTop: 4,
-  },
-  itemTitleRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 7,
-  },
-  matchContainer: {
-    flexDirection: "row",
-    flexWrap: "wrap",
-    gap: 6,
-    marginTop: 9,
-  },
-  matchBadge: {
-    backgroundColor: "#EFF6FF",
-    paddingHorizontal: 9,
-    paddingVertical: 4,
-    borderRadius: 8,
-  },
-  matchText: {
-    fontSize: 11,
-    fontWeight: "600",
-    color: "#199583",
   },
   emptyState: {
     flex: 1,
@@ -436,23 +253,5 @@ const styles = StyleSheet.create({
     color: "#64748B",
     textAlign: "center",
     marginTop: 10,
-  },
-  errorTitle: {
-    fontSize: 17,
-    fontWeight: "700",
-    color: "#DC2626",
-    marginTop: 10,
-  },
-  retryButton: {
-    marginTop: 18,
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 10,
-    backgroundColor: "#2563EB",
-  },
-  retryButtonText: {
-    color: "#FFFFFF",
-    fontSize: 14,
-    fontWeight: "600",
   },
 });

@@ -39,7 +39,7 @@ export function CollectionCard({
           </Text>
         ) : (
           <Text style={styles.description}>
-            Your collection
+            No description provided.
           </Text>
         )}
       </View>
@@ -60,7 +60,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     alignItems: "center",
     borderWidth: 1,
-    borderColor: "#E2E8F0",
+    borderColor: "#209374",
   },
   iconContainer: {
     width: 52,

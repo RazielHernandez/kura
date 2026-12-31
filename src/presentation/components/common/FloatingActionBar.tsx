@@ -49,9 +49,9 @@ export function FloatingActionBar({
   backgroundColor = "#FFFFFF",
   buttonBackgroundColor = "#F8FAFC",
 
-  buttonSize = 44,
-  iconSize = 21,
-  gap = 10,
+  buttonSize = 48,
+  iconSize = 24,
+  gap = 12,
 
   bottom = 24,
   horizontalOffset = 24,
