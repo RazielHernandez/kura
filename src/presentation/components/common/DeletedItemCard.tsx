@@ -1,4 +1,3 @@
-
 import {
   ActivityIndicator,
   Pressable,
@@ -8,10 +7,10 @@ import {
 } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 
-import { CustomList } from "../../../database/models/CustomList";
-
-interface DeletedCustomListCardProps {
-  list: CustomList;
+interface DeletedItemCardProps {
+  name: string;
+  icon?: string | null;
+  description?: string | null;
   isRestoring: boolean;
   isDeleting: boolean;
   isBusy: boolean;
@@ -19,80 +18,87 @@ interface DeletedCustomListCardProps {
   onDelete: () => void;
 }
 
-export default function DeletedCustomListCard({
-  list,
+export default function DeletedItemCard({
+  name,
+  icon,
+  description,
   isRestoring,
   isDeleting,
   isBusy,
   onRestore,
   onDelete,
-}: DeletedCustomListCardProps) {
+}: DeletedItemCardProps) {
   return (
     <View style={styles.container}>
-      <View style={styles.listInfo}>
+      <View style={styles.itemInfo}>
         <View style={styles.iconContainer}>
-          <Text style={styles.listIcon}>
-            {list.icon ?? "📚"}
+          <Text style={styles.itemIcon}>
+            {icon ?? "📦"}
           </Text>
         </View>
 
-        <View style={styles.listDetails}>
-          <Text style={styles.listName} numberOfLines={1}>
-            {list.name}
+        <View style={styles.itemDetails}>
+          <Text style={styles.itemName} numberOfLines={1}>
+            {name}
           </Text>
+
+          {description ? (
+            <Text style={styles.description} numberOfLines={2}>
+              {description}
+            </Text>
+          ) : null}
         </View>
       </View>
-      
+
       <View style={styles.actions}>
         <Pressable
-            style={[
+          style={[
             styles.restoreButton,
             isBusy && styles.disabledButton,
-            ]}
-            disabled={isBusy}
-            onPress={onRestore}
-            accessibilityRole="button"
-            accessibilityLabel={`Restore ${list.name}`}
+          ]}
+          disabled={isBusy}
+          onPress={onRestore}
+          accessibilityRole="button"
+          accessibilityLabel={`Restore ${name}`}
         >
-            {isRestoring ? (
+          {isRestoring ? (
             <ActivityIndicator size="small" color="#FFFFFF" />
-            ) : (
+          ) : (
             <>
-                <Ionicons
+              <Ionicons
                 name="refresh-outline"
                 size={18}
                 color="#FFFFFF"
-                />
-                {/* <Text style={styles.buttonText}>Restore</Text> */}
+              />
+              {/* <Text style={styles.buttonText}>Restore</Text> */}
             </>
-            )}
+          )}
         </Pressable>
 
         <Pressable
-            style={[
+          style={[
             styles.deleteButton,
             isBusy && styles.disabledButton,
-            ]}
-            disabled={isBusy}
-            onPress={onDelete}
-            accessibilityRole="button"
-            accessibilityLabel={`Permanently delete ${list.name}`}
+          ]}
+          disabled={isBusy}
+          onPress={onDelete}
+          accessibilityRole="button"
+          accessibilityLabel={`Permanently delete ${name}`}
         >
-            {isDeleting ? (
+          {isDeleting ? (
             <ActivityIndicator size="small" color="#FFFFFF" />
-            ) : (
+          ) : (
             <>
-                <Ionicons
+              <Ionicons
                 name="trash-outline"
                 size={18}
                 color="#FFFFFF"
-                />
-                {/* <Text style={styles.buttonText}>Delete</Text> */}
+              />
+              {/* <Text style={styles.buttonText}>Delete</Text> */}
             </>
-            )}
+          )}
         </Pressable>
       </View>
-
     </View>
   );
 }
@@ -102,15 +108,15 @@ const styles = StyleSheet.create({
     backgroundColor: "#FFFFFF",
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: "#28B999",
-    padding: 16,
+    borderColor: "#3FBFA1",
+    padding: 12,
     marginBottom: 12,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
     gap: 12,
   },
-  listInfo: {
+  itemInfo: {
     flex: 1,
     flexDirection: "row",
     alignItems: "center",
@@ -124,52 +130,55 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
   },
-  listIcon: {
+  itemIcon: {
     fontSize: 22,
   },
-  listDetails: {
+  itemDetails: {
     flex: 1,
   },
-  listName: {
+  itemName: {
     fontSize: 15,
     fontWeight: "600",
     color: "#0F172A",
   },
-  
-    actions: {
+  description: {
+    fontSize: 12,
+    color: "#64748B",
+    marginTop: 4,
+  },
+  actions: {
     flexDirection: "row",
     alignItems: "center",
-    gap: 12,
-    },
-    restoreButton: {
+    gap: 8,
+  },
+  restoreButton: {
     backgroundColor: "#1FA69D",
     width: 48,
-    minHeight: 46,
+    minHeight: 48,
     paddingVertical: 8,
     borderRadius: 10,
     flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
     gap: 4,
-    },
-    deleteButton: {
+  },
+  deleteButton: {
     backgroundColor: "#DC2626",
     width: 48,
-    minHeight: 46,
+    minHeight: 48,
     paddingVertical: 8,
     borderRadius: 10,
     flexDirection: "column",
     alignItems: "center",
     justifyContent: "center",
     gap: 4,
-    },
-    buttonText: {
+  },
+  buttonText: {
     color: "#FFFFFF",
-    fontWeight: "800",
-    fontSize: 16,
-    },
-    disabledButton: {
+    fontWeight: "600",
+    fontSize: 12,
+  },
+  disabledButton: {
     opacity: 0.5,
-    },
-
+  },
 });

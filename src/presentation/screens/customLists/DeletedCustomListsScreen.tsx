@@ -1,19 +1,22 @@
 import React, { useCallback, useEffect, useState } from "react";
+import { router } from "expo-router";
+
 import {
   ActivityIndicator,
   Alert,
   StyleSheet,
   Text,
   View,
+  FlatList,
 } from "react-native";
 
 import { CustomList } from "../../../database/models/CustomList";
 import { customListRepository } from "../../../database/repositories/CustomListRepository";
 import { useCustomListStore } from "../../../database/stores/customLists/customListStore";
 import ScreenContainer from "../../components/common/ScreenContainer";
-import ScreenHeader from "../../components/common/ScreenHeader";
 import { ErrorState } from "../../components/common/ErrorState";
-import DeletedCustomListCard from "../../components/customLists/DeletedCustomListCard";
+import { DetailScreenHeader } from "../../components/common/DetailScreenHeader";
+import DeletedItemCard from "../../components/common/DeletedItemCard";
 
 export function DeletedCustomListsScreen() {
   const [lists, setLists] = useState<CustomList[]>([]);
@@ -121,11 +124,12 @@ export function DeletedCustomListsScreen() {
   const isBusy = restoringId !== null || deletingId !== null;
 
   return (
-    <ScreenContainer>
+    <ScreenContainer scrollable={false}>
 
-      <ScreenHeader
+      <DetailScreenHeader
+        onBack={() => router.back()}
         title="Deleted Custom Lists"
-        subtitle="Manage your deleted custom lists"
+        backgroundColor="#e8f6f100"
       />
 
       {isLoading ? (
@@ -152,26 +156,30 @@ export function DeletedCustomListsScreen() {
         </View>
       
       ) : (
-        <View style={styles.list}>
-          {lists.map((item) => (
-            <DeletedCustomListCard
-              key={item.id}
-              list={item}
-              isRestoring={restoringId === item.id}
-              isDeleting={deletingId === item.id}
-              isBusy={isBusy}
-              onRestore={() => handleRestore(item)}
-              onDelete={() => handlePermanentDelete(item)}
-            />
-          ))}
-        </View>
+
+        <FlatList
+          data={lists}
+          keyExtractor={(item) => item.id}
+          contentContainerStyle={styles.list}
+          showsVerticalScrollIndicator={false}
+          renderItem={({ item }) => (
+          <DeletedItemCard
+            name={item.name}
+            icon={item.icon ?? "📦"}
+            isRestoring={restoringId === item.id}
+            isDeleting={deletingId === item.id}
+            isBusy={isBusy}
+            onRestore={() => handleRestore(item)}
+            onDelete={() => handlePermanentDelete(item)}
+          />
+        )}
+        />
       )}
 
 
     </ScreenContainer>
   );
 }
-
 
 const styles = StyleSheet.create({
   center: {
@@ -195,6 +203,9 @@ const styles = StyleSheet.create({
     color: "#0F172A",
   },
   list: {
-    paddingBottom: 12,
+    paddingHorizontal: 24,
+    paddingTop: 24,
+    paddingBottom: 32,
   },
+
 });

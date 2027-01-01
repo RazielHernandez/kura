@@ -51,8 +51,8 @@ export function DetailScreenHeader({
   subtitleColor = "#64748B",
 
   backgroundColor = "#F8FAFC",
-  iconButtonBackgroundColor = "#FFFFFF",
-  backButtonColor = "#0F172A",
+  iconButtonBackgroundColor = "#1ca38f",
+  backButtonColor = "#d6fef6",
   containerStyle,
 
   actions = [],
@@ -179,8 +179,8 @@ export function DetailScreenHeader({
 const styles = StyleSheet.create({
   container: {
     minHeight: 60,
-    paddingHorizontal: 24,
-    paddingVertical: 8,
+    paddingHorizontal: 12,
+    paddingVertical: 12,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "space-between",
